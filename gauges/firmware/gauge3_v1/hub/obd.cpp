@@ -36,7 +36,8 @@ bool obd_value(RawId id, float* out, uint32_t max_age) {
 }
 bool obd_can_ok() { return last_resp_ms && millis() - last_resp_ms < 2000; }
 bool obd_discovered() { return discovered; }
-bool obd_supported(uint8_t pid) { return pid && (sup[pid >> 3] >> (7 - (pid & 7))) & 1; }
+// The first bitmap bit (byte 0, bit 7) is PID 0x01, not 0x00, so index with pid - 1.
+bool obd_supported(uint8_t pid) { return pid && (sup[(pid - 1) >> 3] >> (7 - ((pid - 1) & 7))) & 1; }
 bool obd_ebp_supported() { return obd_supported(0x73); }
 void obd_request_probe() { probe_req = true; }
 bool obd_probe_busy() { return probe_req || probe_busy; }
