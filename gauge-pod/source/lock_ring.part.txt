@@ -1,0 +1,27 @@
+partdown 2
+part "Screen lock ring" {
+  material "ASA" (density: 0.00107 g/mm3)
+  color "#3b3d40"
+  made by print(walls: 4, infill: 100)
+  param body_front: length = 13.5 in 8..18 "Depth from the bezel to the ring body"
+  // why: the glass ends 2.8 mm behind the bezel. The ring's play leaves 0.2 to 0.8 mm there, so 1 mm foam is squeezed a little and plastic never presses on the glass.
+  param post_tip: length = 3.2 in 3..8 "Depth from the bezel to the post tips"
+  // Ring body, open in the middle for the board's plugs and cable.
+  sketch body_plan on xy(0 - body_front) { body = circle(d: 75.2) - circle(d: 67.4) }
+  body = extrude(body_plan, 4, down: true)
+  // Four lugs, 11 degrees wide, that turn into the grooves behind the bezel. Each has a dimple for the click bump.
+  sketch lug_plan on xy(0 - body_front - 0.5) { lugs = spin(((circle(d: 78.4) - circle(d: 73)) & polygon([[0, 0], [46.2975, 38.1647], [42.4264, 42.4264], [38.1647, 46.2975]])) - circle(r: 3.3, center: [30.2481, 28.7044]), count: 4) }
+  lugs = extrude(lug_plan, 3.5, down: true)
+  // Four even posts reach past the edge of the circuit board to the rim of the glass.
+  // why: the board reaches 35.5 mm from the middle and the glass 37.5, so the posts are thin and stay outside 36. Even spacing lets the ring go in any way round.
+  sketch post_plan on xy(0 - body_front - 1) { posts = spin((circle(d: 75.2) - circle(d: 72.1)) & polygon([[0, 0], [58.6889, -12.4747], [59.5528, -7.3122], [59.9634, -2.094]]), count: 4) }
+  posts = extrude(post_plan, body_front + 1 - post_tip)
+  // A thicker foot, so the posts don't snap off at the ring.
+  sketch foot_plan on xy(0 - body_front - 1) { feet = spin((circle(d: 75.2) - circle(d: 69.6)) & polygon([[0, 0], [58.2177, -14.5153], [59.5528, -7.3122], [60, 0]]), count: 4) }
+  feet = extrude(foot_plan, 2.5)
+  // Finger notches in the back, to twist the ring by hand.
+  sketch notch_plan on body.end { notches = spin(circle(d: 8, center: [0, 32]), count: 8) }
+  notches = cut(notch_plan, depth: 2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(body.end, at: [0, 0])
+}

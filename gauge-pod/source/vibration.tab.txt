@@ -1,0 +1,176 @@
+{
+ "title": "Vibration",
+ "about": "Estimate: how it shakes on a stiff truck",
+ "show": "model",
+ "format": "3.140",
+ "headline": "Bolt {bolt:1}, tab neck {neck:1} of 5 MPa",
+ "note": "Estimate. The bolt carries all the weight. The tabs only stop the bottom sliding.",
+ "inputs": [
+  "bottom.material = ASA",
+  "middle.material = ASA",
+  "top.material = ASA"
+ ],
+ "look": [
+  0.65,
+  0.7,
+  0.3
+ ],
+ "faint": [
+  "ring_1",
+  "ring_2",
+  "ring_3",
+  "band_low",
+  "band_high"
+ ],
+ "let": {
+  "phi": "atan2(z - 55, y + 15)",
+  "tabs_mm": "3.8 * road",
+  "edge_mm": "2.1 * road",
+  "bolt": "0.54 + 6.94 * road",
+  "neck": "0.35 + 9.46 * road",
+  "bolt_e": "0.41 + 4.49 * road",
+  "beat": "rpm / 20",
+  "buzz": "0.03 * FT(beat)"
+ },
+ "rows": [
+  {
+   "name": "Road shake",
+   "slider": "road",
+   "range": [
+    0.05,
+    1
+   ],
+   "start": 0.3,
+   "step": 0.05,
+   "value": "{road:2} g",
+   "note": "My guess at what reaches the pillar: about 0.1 on smooth highway, 0.3 on a rough road, 0.8 or more on washboard."
+  },
+  {
+   "name": "Around the bolt",
+   "parts": [
+    "top"
+   ],
+   "color": "blue",
+   "value": "{bolt:1} of 5 MPa",
+   "warn": "bolt - 5",
+   "note": "Weight plus shaking. If the dash also holds the bottom edge, it's {bolt_e:1}. 5 MPa is my own cautious limit for years of shaking."
+  },
+  {
+   "name": "Neck by the tabs",
+   "parts": [
+    "bottom"
+   ],
+   "color": "orange",
+   "value": "{neck:1} of 5 MPa",
+   "warn": "neck - 5",
+   "note": "No weight here. The stress comes from the tabs stopping the bottom end swinging."
+  },
+  {
+   "name": "Movement",
+   "value": "{tabs_mm:1} mm at 25 Hz",
+   "note": "Each way, at the worst spot. If the dash also holds the bottom edge, it's {edge_mm:1} mm at 48 Hz."
+  },
+  {
+   "name": "Engine speed",
+   "slider": "rpm",
+   "range": [
+    400,
+    2400
+   ],
+   "start": 700,
+   "step": 10,
+   "value": "{rpm:0} rpm",
+   "note": "For the six-cylinder diesel, which fires three times a turn. A V8 fires four."
+  },
+  {
+   "name": "Engine buzz",
+   "value": "{buzz:2} mm at {beat:0} Hz",
+   "warn": "4 - abs(beat - 25.4)",
+   "note": "Tabs only, guessing that 0.03 g gets to the pillar. It turns red where the engine beat lines up with the pillar's own 25 Hz."
+  }
+ ],
+ "maps": [
+  {
+   "name": "Stress",
+   "parts": [
+    "bottom",
+    "middle",
+    "top"
+   ],
+   "unit": "MPa",
+   "range": [
+    0,
+    5
+   ],
+   "value": "PT(x, phi) + 3 * road * ST(x, phi)"
+  },
+  {
+   "name": "Stress, edge held",
+   "parts": [
+    "bottom",
+    "middle",
+    "top"
+   ],
+   "unit": "MPa",
+   "range": [
+    0,
+    5
+   ],
+   "value": "PE(x, phi) + 3 * road * SE(x, phi)"
+  },
+  {
+   "name": "Movement",
+   "parts": [
+    "bottom",
+    "middle",
+    "top"
+   ],
+   "unit": "mm",
+   "range": [
+    0,
+    2
+   ],
+   "value": "3 * road * MT(x, phi)"
+  },
+  {
+   "name": "Movement, edge held",
+   "parts": [
+    "bottom",
+    "middle",
+    "top"
+   ],
+   "unit": "mm",
+   "range": [
+    0,
+    2
+   ],
+   "value": "3 * road * ME(x, phi)"
+  }
+ ],
+ "charts": [
+  {
+   "name": "Movement for 1 g of shake (mm)",
+   "x": "hz",
+   "range": [
+    5,
+    120
+   ],
+   "label": "Shakes per second (Hz)",
+   "yrange": [
+    0,
+    6
+   ],
+   "lines": [
+    {
+     "name": "Tabs only",
+     "y": "FT(hz)"
+    },
+    {
+     "name": "Edge held",
+     "y": "FE(hz)",
+     "dashed": true
+    }
+   ]
+  }
+ ]
+}

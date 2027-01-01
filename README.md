@@ -9,7 +9,7 @@ This repository is a snapshot of a working bench-and-truck sniffer plus starter 
 | [`obd2-sniff/`](obd2-sniff/) | XIAO ESP32-C6 (or ESP32-S3) + SN65HVD230 CAN sniffer. GVRET/SavvyCAN output, optional Mode 01 PID poller, decode scripts, wiring, and decoded summaries. |
 | [`gauges/`](gauges/) | Three Waveshare ESP32-S3-Touch-LCD-2.1 round gauges (EGT, boost/EBP, rail/utility) fed over ESP-NOW from an ESP32-S3 hub. Older single 1.28 in EGT sketch is kept for reference. |
 | [`sniffer-case/`](sniffer-case/) | 3D-printable two-piece case for the wired XIAO C6 + WCMCU-230 sniffer (CadQuery source, STL, STEP). |
-| [`gauge-pod/`](gauge-pod/) | Placeholder for a future A-pillar 3-gauge pod. |
+| [`gauge-pod/`](gauge-pod/) | **Prototype, untested in a truck.** 3D-printable A-pillar trim that holds the three gauges (STEP, 3MF, editable source). |
 
 Start with [BUILD_GUIDE.md](BUILD_GUIDE.md) and [BOM.md](BOM.md).
 
@@ -73,7 +73,7 @@ Listen-only sniffer wiring (CTX tied to 3.3 V) is in [`obd2-sniff/wiring/sniffer
 
 1. Flash and bench-test the hub + three displays (`sweep on`), then a parked-truck PID `probe`.
 2. Short drive to confirm boost / EBP / rail / brake-HP faces against the dash.
-3. Add the A-pillar 3-gauge pod CAD (`gauge-pod/`, coming later).
+3. Test-fit the PLA prototype of the A-pillar 3-gauge pod (`gauge-pod/`), then release the ASA version.
 4. Optional: tighter poller retries, and a Mode 22 table only from a trusted source (the firmware will not guess those addresses).
 
 ## Safety

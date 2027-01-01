@@ -218,8 +218,8 @@ Bench test without the truck: `sweep on` on the hub. Details, knob map, and star
 
 ### Mounting notes
 
-- The three 2.1 in displays are meant for a custom A-pillar pod (75 mm round faces). That CAD is not in this repo yet; see `gauge-pod/README.md`.
-- Until the pod exists, the displays can sit on a bench or a temporary mount. Keep wiring clear of pedals and the steering column.
+- The three 2.1 in displays are meant for a custom A-pillar pod (75 mm round faces). A PLA prototype, not yet tested in a truck, is in [`gauge-pod/`](gauge-pod/README.md).
+- Until the pod is proven, the displays can sit on a bench or a temporary mount. Keep wiring clear of pedals and the steering column.
 - Do not block curtain airbags or remove a factory A-pillar in a way that fights the airbag path. Commercial pod vendors warn about this; read the manufacturer pages before you cut or drill a pillar.
 - The older 1.28 in single-gauge notes (LDR window, buzzer port, heat on a sun-loaded pillar) still apply to any in-cab enclosure: prefer PETG or ASA, and keep buzzers within their temperature rating.
 
@@ -252,4 +252,4 @@ More preview images (base, lid, sections) are in [`sniffer-case/exports/`](sniff
 
 Open items in v01: the XIAO has no mechanical hold-down (cable plus a dab of hot glue), and the three-wire exit has no strain relief (tie a knot inside).
 
-The A-pillar gauge pod is a separate print and is not published yet.
+The A-pillar gauge pod is a separate print. Its prototype files are in [`gauge-pod/`](gauge-pod/README.md). It has not been tested in a truck.

@@ -1,0 +1,359 @@
+{
+ "title": "Build it",
+ "about": "Print, join, wire and fit the pillar",
+ "show": "build",
+ "format": "3.140",
+ "buy": [
+  {
+   "name": "{material} filament, pillar color",
+   "parts": [
+    "pillar_top.part",
+    "pillar_middle.part",
+    "pillar_bottom.part",
+    "band_low.part",
+    "band_high.part",
+    "lock_ring.part",
+    "bolt_plug.part"
+   ],
+   "note": "About {grams as mass}, plus supports and any test prints",
+   "inputs": [
+    "material = ASA or ABS or PLA"
+   ],
+   "count": 1
+  },
+  {
+   "name": "Plastic epoxy rated for ASA or ABS",
+   "note": "Pick one whose label allows at least 80 °C, for a hot cab"
+  },
+  {
+   "name": "Foam tape, 1 mm thick, one side sticky",
+   "note": "Twelve small pads for the ring posts"
+  },
+  {
+   "name": "Lead with a 12-pin SH1.0 plug",
+   "count": 3,
+   "note": "One for each screen. Check first whether yours came with the screen"
+  },
+  {
+   "name": "12 V to 5 V converter, automotive, 3 A or more",
+   "count": 1
+  },
+  {
+   "name": "Add-a-fuse tap for your fuse type, with a 2 A fuse",
+   "count": 1,
+   "note": "Use a smaller fuse if the converter's maker says so"
+  },
+  {
+   "name": "22 AWG stranded wire, red and black",
+   "note": "About 2 m of each"
+  },
+  {
+   "name": "Cloth wire loom and stick-on tie mounts with small zip ties",
+   "note": "At least three mounts, one behind each pod"
+  },
+  {
+   "name": "Steel washer, up to 21 mm wide, to fit the factory bolt",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Calipers",
+  "Masking tape",
+  "Small flat screwdriver",
+  "Socket for the factory bolt",
+  "Wire stripper and crimper",
+  "Multimeter"
+ ],
+ "inputs": [
+  "lock_ring.post_tip = 3.2 mm",
+  "pillar_top.lip = 2 mm"
+ ],
+ "before": [
+  {
+   "title": "Make the airbag safe",
+   "note": "Turn the truck off. Unplug any small sensor plug on the battery's negative clamp.\nDisconnect the negative cable and keep it away from the post.\nWait at least two minutes before you touch the pillar."
+  },
+  {
+   "title": "Look behind the factory trim",
+   "note": "The side curtain airbag's front strap may be fixed right where the pods go.\nPhotograph the strap and its fasteners, and measure how far they and the metal sit from the trim.\nIf anything would touch the new part or its wires, stop here and change the design."
+  },
+  {
+   "title": "Make a PLA test set first",
+   "note": "Print one set in PLA and hold it together with tape or a little glue.\nOffer it up in the truck: check the tabs, the top bolt, both edges, your view of the screens, the visor, the door and the room behind.\nPLA goes soft in a hot cab, so take it out again and never drive with it. Note what needs changing before you print in ASA."
+  },
+  {
+   "title": "Get the airbag side checked",
+   "note": "Show the photos and this design to someone qualified in airbag systems.\nDon't drive with the new pillar fitted until they've agreed to it."
+  }
+ ],
+ "making": [
+  {
+   "parts": [
+    "pillar_top.part",
+    "pillar_middle.part",
+    "pillar_bottom.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the pillar pieces, top first",
+     "note": "Use a closed printer, with supports and a wide brim.\nTry a screen, a lock ring and the plug in the top piece before you print the other two.",
+     "do": "printer_3d"
+    },
+    {
+     "title": "Clean up the inside",
+     "note": "Remove the supports and brim.\nMake sure the pockets, lock grooves and seam grooves are clear."
+    }
+   ]
+  },
+  {
+   "parts": [
+    "lock_ring.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the lock rings",
+     "note": "Print one and test it before the other two.",
+     "do": "printer_3d"
+    },
+    {
+     "title": "Pad the four posts",
+     "note": "Stick a thin strip of 1 mm foam on each post tip and trim it flush. The foam presses on the rim of the glass.",
+     "do": {
+      "tool": "hand",
+      "on": "posts.end"
+     }
+    }
+   ]
+  }
+ ],
+ "flexible": [
+  "ring_1",
+  "ring_2",
+  "ring_3"
+ ],
+ "steps": [
+  {
+   "title": "Lay the top piece face down",
+   "note": "Rest it on a towel.",
+   "moves": [
+    {
+     "on": "top",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Dry-fit all three pieces",
+   "note": "Click both bands and all three pieces together with no glue.\nThe notches in each band slide over the small keys behind the seams, so nothing can turn.\nThe outside should line up at both seams. Then take it apart.",
+   "show": [
+    "top"
+   ]
+  },
+  {
+   "title": "Glue the upper band in",
+   "note": "Rough up the parts that meet with sandpaper.\nSet the band's two notches over the keys first, then press the rest in until its ridge clicks. The short end goes toward the door side.",
+   "moves": [
+    {
+     "add": "band_high",
+     "on": "top",
+     "from": [
+      0,
+      0.265,
+      -0.964
+     ],
+     "by": "snap",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Slide the middle piece on",
+   "note": "Put glue on the band and the seam. Line its keys up with the open notches, then push until it clicks and the seam closes.\nWipe off any glue outside.",
+   "moves": [
+    {
+     "add": "middle",
+     "on": "top",
+     "from": [
+      -0.97,
+      0.13,
+      0.22
+     ],
+     "by": "snap",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Glue the lower band in",
+   "note": "Same again: notches over the keys first, then press it in from the inside until it clicks.",
+   "moves": [
+    {
+     "add": "band_low",
+     "on": "middle",
+     "from": [
+      0,
+      0.25,
+      -0.968
+     ],
+     "by": "snap",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Slide the bottom piece on",
+   "note": "Glue the band and the seam. Line up its keys with the notches, then push it home.",
+   "moves": [
+    {
+     "add": "bottom",
+     "on": "middle",
+     "from": "-x",
+     "by": "snap",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Tape the seams and let it cure",
+   "note": "Tape across both seams.\nLeave it for the full cure time on the glue's label.",
+   "do": {
+    "tool": "tape",
+    "on": "joints(top, middle) + joints(middle, bottom)"
+   }
+  },
+  {
+   "title": "Plug a lead into each screen",
+   "note": "Use only pin 2 (5 V) and pin 1 (ground) of the 12-pin plug, and check them with a meter.\nInsulate the other wires.\nNever connect a battery to the BAT plug."
+  },
+  {
+   "title": "Load the three screens",
+   "note": "Glass first, from behind, until each one sits on its front lip.\nTurn it so the black tape on its back lines up with the small arrow on the collar. That is the bottom.",
+   "moves": [
+    {
+     "add": "screen_1",
+     "on": "top",
+     "from": [
+      -0.7071,
+      -0.6645,
+      -0.2418
+     ]
+    },
+    {
+     "add": "screen_2",
+     "on": "middle",
+     "from": [
+      -0.7071,
+      -0.6645,
+      -0.2418
+     ]
+    },
+    {
+     "add": "screen_3",
+     "on": "middle",
+     "from": [
+      -0.7071,
+      -0.6645,
+      -0.2418
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Lock the screens in",
+   "note": "Bring the ring in from the open side, just behind the screen. Hold it so any one of the four posts sits over the black tape, then push it into the slots.\nSeen from behind, turn it clockwise a little, until it clicks and stops.\nIf a post lands on a USB port, back it out and move it over one slot. Don't force it.",
+   "moves": [
+    {
+     "add": "ring_1",
+     "on": "top",
+     "from": [
+      0,
+      -0.94,
+      -0.342
+     ],
+     "slide": [
+      -14.1,
+      -13.3,
+      -4.8
+     ],
+     "by": "snap"
+    },
+    {
+     "add": "ring_2",
+     "on": "middle",
+     "from": [
+      0,
+      -0.94,
+      -0.342
+     ],
+     "slide": [
+      -14.1,
+      -13.3,
+      -4.8
+     ],
+     "by": "snap"
+    },
+    {
+     "add": "ring_3",
+     "on": "middle",
+     "from": [
+      0,
+      -0.94,
+      -0.342
+     ],
+     "slide": [
+      -14.1,
+      -13.3,
+      -4.8
+     ],
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Tie down the wires",
+   "note": "Stick a tie mount behind each pod and tie its lead there, so nothing pulls on the screen's plug.\nRun the wires in cloth loom along the windshield side."
+  },
+  {
+   "title": "Test it on the bench",
+   "note": "Power all three from the 5 V converter for an hour.\nNothing should get hot, flicker or come loose."
+  },
+  {
+   "title": "Wire the truck side",
+   "note": "Tap a fuse that turns off with the ignition, with the 2 A fuse at the tap.\nMount the converter under the dash.\nKeep every wire clear of the airbag strap, its fasteners and sharp metal."
+  },
+  {
+   "title": "Fit the pillar",
+   "note": "Hook the clip tabs into the dash end, then swing the pillar in.\nFit the factory bolt with the steel washer. Snug is enough, since it clamps plastic.\nCheck that the strap is untwisted and nothing touches it."
+  },
+  {
+   "title": "Click the plug in",
+   "note": "Line its key up with the slot and press until it sits flush.\nTo remove it, pry at the small notch.",
+   "moves": [
+    {
+     "up": "+z",
+     "on": "top"
+    },
+    {
+     "add": "plug",
+     "on": "top",
+     "from": [
+      0,
+      0.945,
+      0.328
+     ],
+     "by": "snap"
+    }
+   ]
+  },
+  {
+   "title": "Reconnect and check",
+   "note": "Reconnect the battery and turn the ignition on. The airbag light should come on and then go out. If it stays on, don't drive.\nRecheck the bolt after a week of heat and driving.\nDim the screens for night, and never pull on the pods to climb in."
+  }
+ ]
+}

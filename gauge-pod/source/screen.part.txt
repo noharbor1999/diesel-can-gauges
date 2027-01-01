@@ -1,0 +1,32 @@
+partdown 2
+part "Waveshare 2.1 inch round touch screen" {
+  mass 60 g
+  color "#17181a"
+  bought
+  designation "Waveshare ESP32-S3-Touch-LCD-2.1, SKU 28169"
+  // rough: outline from the maker's drawing and photo (75 mm glass, 53.28 mm picture, board 66 mm across its flats and about 71 mm corner to corner). The owner measured the glass edge at 0.8 mm. The other depths are guesses.
+  sketch glass_plan on xy(-2) { glass = circle(d: 75) }
+  glass = extrude(glass_plan, 0.8, down: true)
+  sketch panel_plan on glass.end { panel = circle(d: 60) }
+  panel = extrude(panel_plan, 3.5)
+  sketch board_plan on panel.end { board = circle(d: 71) & rect(66, 64.3, center: [0, -1.25]) }
+  board = extrude(board_plan, 1.6)
+  sketch usb_plan on board.end { usb = turn(rect(9, 7.4, center: [0, 33.5]), 45 deg) + turn(rect(9, 7.4, center: [0, 33.5]), -45 deg) }
+  usb = extrude(usb_plan, 3.2)
+  sketch parts_plan on board.end { parts = rect(12, 5, center: [19, -20], turn: 0 deg) + rect(14, 14, center: [-17, -19]) + rect(8, 8, center: [0, -9.01]) + rect(24, 5, center: [0, 9]) }
+  parts = extrude(parts_plan, 2.5)
+  // Sketches on the back faces have y pointing down the screen. Taped display tail at the bottom, and the switch and buttons at the side.
+  sketch tail_plan on board.end { tail = rect(29.6, 12.4, center: [0, 27.3]) & circle(d: 72.4) }
+  tail = extrude(tail_plan, 1.6)
+  sketch key_plan on board.end { keys = rect(3, 2.2, center: [32.8, -7.3]) + rect(3, 2.2, center: [33.1, 0.8]) + rect(3, 2.4, center: [32.6, 7]) }
+  keys = extrude(key_plan, 1.8)
+  color glass.start "#08090b"
+  // The picture is only an example face.
+  sketch dial_plan on glass.start { dial = (circle(d: 52) - circle(d: 49.5)) & polygon([[0, 0], [-40, -40], [-70, 0], [-50, 60], [50, 60], [70, 0], [40, -40]]) + spin(turn(rect(1, 5, center: [0, 21.4]), -135 deg), count: 11, step: 27 deg) }
+  dial = extrude(dial_plan, 0.08)
+  color dial.end "#58c7ff"
+  sketch needle_plan on glass.start { needle = turn(polygon([[-1.6, -4], [1.6, -4], [0.5, 19], [-0.5, 19]]), 48 deg) + circle(d: 7) }
+  needle = extrude(needle_plan, 0.12)
+  color needle.end "#ff5a3c"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

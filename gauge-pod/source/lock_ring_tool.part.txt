@@ -1,0 +1,22 @@
+partdown 2
+part "Lock ring tool" {
+  material "PLA"
+  color "#d9822b"
+  made by print(walls: 6, infill: 40)
+  param fit: length = 0.3 in 0.1..0.6 "Gap around each peg"
+  param grip_h: length = 8 in 5..14 "Height of the finger grips"
+  // Open ring that drops into the lock ring. The gap lets it slip past the screen's cable.
+  sketch body_plan on xy { body = (circle(r: 33.2) - circle(r: 27.5)) - polygon([[0, 0], [-38, 55], [38, 55]]) }
+  body = extrude(body_plan, 7)
+  // Seven round pegs, one for each finger notch in the back of the lock ring.
+  sketch peg_plan on xy { pegs = (spin(circle(r: 4 - fit, center: [0, 32]), count: 8) - circle(r: 28)) - polygon([[0, 0], [-38, 55], [38, 55]]) }
+  pegs = extrude(peg_plan, 7)
+  // Two grips to pinch from the inside, since the pod wall is right outside the ring.
+  sketch grip_plan on xy(7) { grips = spin((circle(r: 33.2) - circle(r: 27.5)) & polygon([[0, 0], [50, -17], [55, 0], [50, 17]]), count: 2) }
+  grips = extrude(grip_plan, grip_h)
+  // Arrow for locking, seen from behind the pod.
+  sketch mark_plan on xy(7) { word = text("LOCK", height: 3, at: [1.6, -32.1], align: center)
+    arrow = polygon([[-10, -30.2], [-7, -28.6], [-7, -31.8]]) }
+  mark = cut(mark_plan, depth: 0.6)
+  frame seat = place(origin: [0, 0, -15.5], z: [0, 0, -1], x: [1, 0, 0])
+}

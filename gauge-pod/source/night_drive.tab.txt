@@ -1,0 +1,1428 @@
+{
+ "show": "world",
+ "format": "3.140",
+ "physics": 7,
+ "result": "illustrated",
+ "floor": {
+  "material": "asphalt",
+  "z": -1350
+ },
+ "place": {
+  "sky": "night",
+  "land": [
+   {
+    "material": "grass"
+   },
+   {
+    "material": "asphalt",
+    "path": [
+     [
+      0,
+      -60000
+     ],
+     [
+      0,
+      90000
+     ]
+    ],
+    "width": 9000
+   },
+   {
+    "decal": "road_lines",
+    "path": [
+     [
+      0,
+      -60000
+     ],
+     [
+      0,
+      90000
+     ]
+    ],
+    "width": 9000
+   }
+  ],
+  "scatter": [
+   {
+    "model": [
+     "oak_tree",
+     "slender_tree"
+    ],
+    "beyond": 25000,
+    "count": 40
+   }
+  ]
+ },
+ "scaleProp": false,
+ "design": {
+  "fixed": true,
+  "at": [
+   0,
+   0,
+   0
+  ],
+  "turn": [
+   -90,
+   -43.6,
+   -90
+  ]
+ },
+ "camera": {
+  "from": [
+   27,
+   6
+  ],
+  "at": [
+   "middle",
+   70,
+   61,
+   100
+  ],
+  "span": 540
+ },
+ "title": "Night drive",
+ "about": "Dim the gauges after dark",
+ "props": {
+  "dash": {
+   "material": "ABS",
+   "color": "#3a3733",
+   "fixed": true,
+   "shapes": [
+    {
+     "box": [
+      1500,
+      620,
+      260
+     ],
+     "round": 60,
+     "at": [
+      800,
+      520,
+      -330
+     ]
+    },
+    {
+     "box": [
+      430,
+      330,
+      90
+     ],
+     "round": 40,
+     "at": [
+      430,
+      250,
+      -170
+     ]
+    }
+   ]
+  },
+  "wheel": {
+   "material": "leather",
+   "color": "#1d1c1b",
+   "fixed": true,
+   "shapes": [
+    {
+     "tube": [
+      [
+       620,
+       -215,
+       -300
+      ],
+      [
+       573,
+       -178,
+       -185
+      ],
+      [
+       430,
+       -163,
+       -137
+      ],
+      [
+       287,
+       -178,
+       -185
+      ],
+      [
+       240,
+       -215,
+       -300
+      ],
+      [
+       287,
+       -252,
+       -415
+      ],
+      [
+       430,
+       -267,
+       -463
+      ],
+      [
+       573,
+       -252,
+       -415
+      ],
+      [
+       620,
+       -215,
+       -300
+      ]
+     ],
+     "d": 32
+    },
+    {
+     "box": [
+      150,
+      60,
+      130
+     ],
+     "round": 28,
+     "at": [
+      430,
+      -205,
+      -300
+     ],
+     "turn": [
+      18,
+      0,
+      0
+     ]
+    },
+    {
+     "box": [
+      360,
+      26,
+      40
+     ],
+     "round": 12,
+     "at": [
+      430,
+      -210,
+      -300
+     ],
+     "turn": [
+      18,
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  "header": {
+   "material": "polyester",
+   "color": "#b9b1a3",
+   "fixed": true,
+   "shapes": [
+    {
+     "box": [
+      1500,
+      420,
+      60
+     ],
+     "round": 28,
+     "at": [
+      800,
+      -400,
+      330
+     ]
+    }
+   ]
+  },
+  "door": {
+   "material": "ABS",
+   "color": "#4a463f",
+   "fixed": true,
+   "shapes": [
+    {
+     "box": [
+      90,
+      1100,
+      420
+     ],
+     "round": 40,
+     "at": [
+      -130,
+      -560,
+      -520
+     ]
+    }
+   ]
+  },
+  "seat_1": {
+   "on": "top",
+   "at": [
+    184,
+    63.74,
+    100.884
+   ],
+   "turn": [
+    75.97,
+    -3.82,
+    134.17
+   ],
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "cylinder": [
+      4,
+      0.3
+     ],
+     "at": [
+      0,
+      0,
+      -1.95
+     ],
+     "color": "#0c0e10",
+     "ghost": true
+    }
+   ]
+  },
+  "gauge_1": {
+   "on": "seat_1",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    90
+   ],
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "cylinder": [
+      70.4,
+      0.6
+     ],
+     "at": [
+      0,
+      0,
+      -1.6
+     ],
+     "color": "#0c0e10",
+     "finish": "gloss",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      -19.45,
+      -19.45,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      225
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -27.11,
+      -8.81,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      198
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -28.15,
+      4.46,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      171
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -23.06,
+      16.75,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      144
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -12.94,
+      25.39,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      117
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      0.0,
+      27.5,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      90
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      12.94,
+      25.39,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      63
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      23.06,
+      16.75,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      36
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      28.15,
+      4.46,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      9
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      27.11,
+      -8.81,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      -18
+     ],
+     "color": "#ff4a3a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      19.45,
+      -19.45,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      -45
+     ],
+     "color": "#ff4a3a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      22,
+      1.8,
+      0.5
+     ],
+     "at": [
+      0.0,
+      13.0,
+      -0.9
+     ],
+     "turn": [
+      0,
+      0,
+      90.0
+     ],
+     "color": "#ff7a1a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "cylinder": [
+      6,
+      0.8
+     ],
+     "at": [
+      0,
+      0,
+      -0.8
+     ],
+     "color": "#ff7a1a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      30,
+      9,
+      0.4
+     ],
+     "at": [
+      0,
+      -14,
+      -1.1
+     ],
+     "color": "#0c0e10",
+     "text": "22",
+     "ink": "#dfe8ee",
+     "ghost": true
+    },
+    {
+     "box": [
+      30,
+      6.5,
+      0.4
+     ],
+     "at": [
+      0,
+      -23,
+      -1.1
+     ],
+     "color": "#0c0e10",
+     "text": "BOOST",
+     "ink": "#dfe8ee",
+     "ghost": true
+    }
+   ]
+  },
+  "seat_2": {
+   "on": "middle",
+   "at": [
+    59,
+    61.014,
+    99.892
+   ],
+   "turn": [
+    75.97,
+    -3.82,
+    134.17
+   ],
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "cylinder": [
+      4,
+      0.3
+     ],
+     "at": [
+      0,
+      0,
+      -1.95
+     ],
+     "color": "#0c0e10",
+     "ghost": true
+    }
+   ]
+  },
+  "gauge_2": {
+   "on": "seat_2",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    90
+   ],
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "cylinder": [
+      70.4,
+      0.6
+     ],
+     "at": [
+      0,
+      0,
+      -1.6
+     ],
+     "color": "#0c0e10",
+     "finish": "gloss",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      -19.45,
+      -19.45,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      225
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -27.11,
+      -8.81,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      198
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -28.15,
+      4.46,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      171
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -23.06,
+      16.75,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      144
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -12.94,
+      25.39,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      117
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      0.0,
+      27.5,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      90
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      12.94,
+      25.39,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      63
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      23.06,
+      16.75,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      36
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      28.15,
+      4.46,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      9
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      27.11,
+      -8.81,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      -18
+     ],
+     "color": "#ff4a3a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      19.45,
+      -19.45,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      -45
+     ],
+     "color": "#ff4a3a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      22,
+      1.8,
+      0.5
+     ],
+     "at": [
+      3.03,
+      12.64,
+      -0.9
+     ],
+     "turn": [
+      0,
+      0,
+      76.5
+     ],
+     "color": "#ff7a1a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "cylinder": [
+      6,
+      0.8
+     ],
+     "at": [
+      0,
+      0,
+      -0.8
+     ],
+     "color": "#ff7a1a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      30,
+      9,
+      0.4
+     ],
+     "at": [
+      0,
+      -14,
+      -1.1
+     ],
+     "color": "#0c0e10",
+     "text": "840",
+     "ink": "#dfe8ee",
+     "ghost": true
+    },
+    {
+     "box": [
+      30,
+      6.5,
+      0.4
+     ],
+     "at": [
+      0,
+      -23,
+      -1.1
+     ],
+     "color": "#0c0e10",
+     "text": "EGT",
+     "ink": "#dfe8ee",
+     "ghost": true
+    }
+   ]
+  },
+  "seat_3": {
+   "on": "middle",
+   "at": [
+    -66,
+    59.323,
+    99.277
+   ],
+   "turn": [
+    75.97,
+    -3.82,
+    134.17
+   ],
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "cylinder": [
+      4,
+      0.3
+     ],
+     "at": [
+      0,
+      0,
+      -1.95
+     ],
+     "color": "#0c0e10",
+     "ghost": true
+    }
+   ]
+  },
+  "gauge_3": {
+   "on": "seat_3",
+   "at": [
+    0,
+    0,
+    0
+   ],
+   "turn": [
+    0,
+    0,
+    90
+   ],
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "cylinder": [
+      70.4,
+      0.6
+     ],
+     "at": [
+      0,
+      0,
+      -1.6
+     ],
+     "color": "#0c0e10",
+     "finish": "gloss",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      -19.45,
+      -19.45,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      225
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -27.11,
+      -8.81,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      198
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -28.15,
+      4.46,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      171
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -23.06,
+      16.75,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      144
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      -12.94,
+      25.39,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      117
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      0.0,
+      27.5,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      90
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      12.94,
+      25.39,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      63
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      23.06,
+      16.75,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      36
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      28.15,
+      4.46,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      9
+     ],
+     "color": "#f2f5f7",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      5,
+      0.9,
+      0.5
+     ],
+     "at": [
+      27.11,
+      -8.81,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      -18
+     ],
+     "color": "#ff4a3a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      7,
+      1.5,
+      0.5
+     ],
+     "at": [
+      19.45,
+      -19.45,
+      -1.1
+     ],
+     "turn": [
+      0,
+      0,
+      -45
+     ],
+     "color": "#ff4a3a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      22,
+      1.8,
+      0.5
+     ],
+     "at": [
+      -5.9,
+      11.58,
+      -0.9
+     ],
+     "turn": [
+      0,
+      0,
+      117.0
+     ],
+     "color": "#ff7a1a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "cylinder": [
+      6,
+      0.8
+     ],
+     "at": [
+      0,
+      0,
+      -0.8
+     ],
+     "color": "#ff7a1a",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      30,
+      9,
+      0.4
+     ],
+     "at": [
+      0,
+      -14,
+      -1.1
+     ],
+     "color": "#0c0e10",
+     "text": "165",
+     "ink": "#dfe8ee",
+     "ghost": true
+    },
+    {
+     "box": [
+      30,
+      6.5,
+      0.4
+     ],
+     "at": [
+      0,
+      -23,
+      -1.1
+     ],
+     "color": "#0c0e10",
+     "text": "TRANS",
+     "ink": "#dfe8ee",
+     "ghost": true
+    }
+   ]
+  },
+  "headlights": {
+   "fixed": true,
+   "material": "ABS",
+   "shapes": [
+    {
+     "box": [
+      180,
+      20,
+      120
+     ],
+     "at": [
+      -100,
+      1500,
+      -560
+     ],
+     "color": "#fff4d8",
+     "finish": "glow",
+     "ghost": true
+    },
+    {
+     "box": [
+      180,
+      20,
+      120
+     ],
+     "at": [
+      1300,
+      1500,
+      -560
+     ],
+     "color": "#fff4d8",
+     "finish": "glow",
+     "ghost": true
+    }
+   ]
+  },
+  "hood": {
+   "fixed": true,
+   "material": "painted_metal",
+   "color": "#20242a",
+   "shapes": [
+    {
+     "box": [
+      1500,
+      1000,
+      40
+     ],
+     "round": 18,
+     "at": [
+      650,
+      1050,
+      -400
+     ]
+    }
+   ]
+  },
+  "sign": {
+   "model": "road_sign",
+   "at": [
+    -3800,
+    15000,
+    -1350
+   ]
+  }
+ },
+ "joints": {
+  "twist_1": {
+   "friction": "3 N·m"
+  },
+  "twist_2": {
+   "friction": "3 N·m"
+  },
+  "twist_3": {
+   "friction": "3 N·m"
+  }
+ },
+ "scenes": [
+  {
+   "title": "Night drive",
+   "seconds": 4,
+   "expect": [],
+   "sliders": [
+    {
+     "name": "Screen brightness",
+     "id": "bright",
+     "range": [
+      2,
+      100
+     ],
+     "value": 100,
+     "step": 1,
+     "unit": "%"
+    }
+   ],
+   "steps": [],
+   "readouts": [
+    {
+     "name": "Light at your eyes",
+     "lux": [
+      "gauge_2",
+      0,
+      0,
+      650
+     ],
+     "toward": [
+      0,
+      0,
+      -1
+     ]
+    }
+   ]
+  }
+ ],
+ "lights": {
+  "gauges": {
+   "on": [
+    "gauge_1",
+    "gauge_2",
+    "gauge_3"
+   ],
+   "lm": "0.5 * bright / 100",
+   "kelvin": 7000
+  },
+  "beams": {
+   "on": "headlights",
+   "lm": 2500,
+   "kelvin": 5000,
+   "toward": [
+    0,
+    1,
+    -0.05
+   ],
+   "beam": 60
+  }
+ }
+}
