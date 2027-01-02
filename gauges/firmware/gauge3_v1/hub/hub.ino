@@ -20,7 +20,8 @@
 #include "obd_pids.h"
 #include "knob.h"
 
-#define FW_VERSION "gauge3_v1 hub 1.3"   // 1.3: radio power limit (HUB_TX_POWER_QDBM, 'txpower'). Packet unchanged, screens stay 1.2
+#define FW_VERSION "gauge3_v1 hub 1.4"   // 1.3: radio power limit (HUB_TX_POWER_QDBM, 'txpower'). Packet unchanged, screens stay 1.2
+                                         // 1.4: RAIL LAG only with the engine running (it would beep with the key on, engine off)
 
 // ----------------------------------------------------------------- PIN TABLE
 // (ESP32-S3-WROOM-1 N16R8: GPIO26-32 = flash, GPIO33-37 = OPI PSRAM, GPIO19/20 = USB,
@@ -38,7 +39,7 @@
 #define FOCUS_IDLE_MS      8000   // focus auto-clears after this idle time
 #define LOOK_IDLE_MS       30000  // the same, while a LOOK is on trial: time to look at it
 #define G2_BACK_TO_BOOST_MS 300   // EXH BRAKE -> BOOST delay (BOOST -> EXH BRAKE delay is a knob setting)
-#define RAIL_RUNNING_RPM   400    // engine counts as running above this (RAIL LOW check)
+#define RAIL_RUNNING_RPM   400    // engine counts as running above this (RAIL LOW and RAIL LAG checks)
 #define G2_PEDAL_LOW_PCT   5.0f   // pedal below this = "off throttle"
 #define G2_PEDAL_ON_PCT    10.0f  // pedal above this = back to BOOST
 #define G2_EBP_MIN_PSI     8.0f   // EBP must be at least this ...
@@ -232,8 +233,10 @@ static void alarms_update() {
   // battery low for BATT_LOW_MS
   if (V(V_BATT) && val[V_BATT] > 5 && val[V_BATT] < S(S_BATT_LOW)) { if (!batt_t) batt_t = now; if (now - batt_t >= BATT_LOW_MS) pk.alarms |= A_BATT_LOW; }
   else { batt_t = 0; if (!V(V_BATT) || val[V_BATT] > S(S_BATT_LOW) + 0.3f) pk.alarms &= ~A_BATT_LOW; }
-  // rail pressure: actual LAGS commanded by more than RAIL LAG for > G3_MISMATCH_MS (1 s)
-  bool fok = V(V_FRP_ACT) && V(V_FRP_CMD) && val[V_FRP_CMD] > 2000;
+  // rail pressure: actual LAGS commanded by more than RAIL LAG for > G3_MISMATCH_MS (1 s), with the engine running.
+  // With the key on and the engine off the ECM already commands about 4,600 psi while the rail holds about 50
+  // (obd2-sniff/data/pid_probe_v1_results.md): without the rpm check that sounded the buzzer at every key-on.
+  bool fok = V(V_FRP_ACT) && V(V_FRP_CMD) && val[V_FRP_CMD] > 2000 && V(V_RPM) && val[V_RPM] > RAIL_RUNNING_RPM;
   float flag = fok ? val[V_FRP_CMD] - val[V_FRP_ACT] : 0;
   if (fok && flag > S(S_FRP_MM)) { mm_frp_clr = 0; if (!mm_frp_t) mm_frp_t = now; if (now - mm_frp_t >= G3_MISMATCH_MS) pk.alarms |= A_FRP_MM; }
   else { mm_frp_t = 0; if (!fok || flag < 0.7f * S(S_FRP_MM)) { if (!mm_frp_clr) mm_frp_clr = now; if (now - mm_frp_clr >= 1000) pk.alarms &= ~A_FRP_MM; } }

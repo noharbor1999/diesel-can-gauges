@@ -63,6 +63,15 @@ int main() {
   T(has(say("egt ground off"), "off") && nvs["egtgnd"] == 0); mock_frame = frame(600, 30, 2); step(1500); T(!(last.valid & 1)); T(has(say("egt ground"), "usage"));
   for (uint32_t r : {0u, 0xFFFFFFFFu}) { mock_frame = r; step(1500); T(!(last.valid & 1)); T(has(say("egt"), "NO ANSWER")); }
   T(has(say("status"), "fault: NO ANSWER")); mock_frame = frame(600, 30, 0); step(1500); T(last.valid & 1);
+  // RAIL LAG needs a running engine: key on with the engine off must stay quiet (cmd about 4,600 psi, rail about 50)
+  say("clear all"); say("set frp_cmd 4641"); say("set frp_act 60"); say("set rpm 0"); step(3000); T(!(last.alarms & A_FRP_MM));
+  say("set rpm 700"); step(500); T(!(last.alarms & A_FRP_MM)); step(2500); T(last.alarms & A_FRP_MM);
+  say("set rpm 0"); step(3000); T(!(last.alarms & A_FRP_MM));
+  say("set rpm 1650"); say("set frp_cmd 21500"); say("set frp_act 18000"); step(3000); T(last.alarms & A_FRP_MM); say("clear all"); step(3000); T(!(last.alarms & A_FRP_MM));
+  // radio power: starts at the limit, can be changed and is saved, nonsense is refused
+  T(has(say("txpower"), "radio power = 11.00 dBm")); T(has(say("status"), "radio=11.00 dBm"));
+  T(has(say("txpower 8.5"), "radio power = 8.50 dBm (saved)") && nvs["txq"] == 34); T(has(say("txpower 25"), "usage") && nvs["txq"] == 34); T(has(say("txpower 1"), "usage"));
+  T(has(say("txpower 11"), "11.00 dBm (saved)") && nvs["txq"] == 44);
   // everything together for a while
   say("sweep on"); srand(3); for (int i = 0; i < 20000; i++) { int r = rand() % 12; if (r < 5) ev.turn = rand() % 7 - 3; else if (r == 5) ev.click = true; else if (r == 6) ev.hold = true; step(50 * (1 + rand() % 4)); T(last.look[0] < LOOK_COUNT && G3_LOOKS[last.look[0]].ready && last.set_idx < 8); if (bad > 5) break; }
   printf("hub: %s (packet %zu of 250 bytes)\n", bad ? "FAILED" : "all passed", sizeof(G3Packet)); return bad != 0;

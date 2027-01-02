@@ -1,8 +1,9 @@
 # gauge3_v1 - 3-gauge A-pillar pod, starter firmware
 
-Truck: 2017 Ram 3500, 6.7 Cummins, pre-SGW. Status: v3 runs on the boards. Hub 1.3 and display 1.7 passed the bench test on Jan 1 2027 (section 8, USB only). NOT tested in the truck. The PC tests (section 11) were NOT run again after the Jan 1 changes.
+Truck: 2017 Ram 3500, 6.7 Cummins, pre-SGW. Status: v3 runs on the boards. Hub 1.4 and display 1.7 passed the bench test on Jan 1 2027 (section 8, USB only). NOT tested in the truck. The PC tests passed again on Jan 2 2027, without the address sanitizer (section 11).
 
-**Jan 1 2027, first run on the boards: hub 1.3 / display 1.7.** Packet still `G3_VERSION 3`, so a hub and displays from 1.2 on work together. Changes found on the bench:
+**Jan 1 2027, first run on the boards: hub 1.4 / display 1.7.** Packet still `G3_VERSION 3`, so a hub and displays from 1.2 on work together. Changes found on the bench:
+- **RAIL LAG only with the engine running** (hub 1.4, above 400 rpm, like RAIL LOW). With the key on and the engine off the ECM already commands about 4,600 psi while the rail holds about 50 (`obd2-sniff/data/pid_probe_v1_results.md`), so the buzzer would have sounded at every key-on.
 - **Hub radio power is limited to 11 dBm** (`HUB_TX_POWER_QDBM`, command `txpower`). The hub board on hand is not heard at all at 18 dBm and above. Measured at about 1 m: 8.5 to 15 dBm = every packet, 17 dBm = 3 of 4, 18 and 19.5 dBm = none.
 - **The display feeds the panel itself** (`no_fb` and `on_bounce_empty` in `display.ino`). With the panel driver's own frame buffers (ESP-IDF 5.5, as built into the Arduino core 3.3.12), short stale dashes showed at the left of every 10th row on some starts and stayed until a restart. The driver picks which of its two small buffers to refill from a count that can get out of step. `info` reports it as `driver_miscount`; the display puts every block in the right buffer either way.
 - **The picture swap waits for the frame-complete event**, not for vsync.
@@ -226,7 +227,7 @@ Starting values (editable, NOT truck specs):
 | 4 | EBP WARN | 65 psi | 2 |
 | 5 | EBP ALARM | 70 psi | 2 |
 | 6 | SWITCH DELAY (BOOST -> EXH BRAKE) | 1.0 s | 2 |
-| 7 | RAIL LAG (actual below commanded, > 1 s) | 2500 psi | 3 |
+| 7 | RAIL LAG (actual below commanded, engine > 400 rpm, > 1 s) | 2500 psi | 3 |
 | 8 | RAIL LOW (actual below this, engine > 400 rpm, > 1 s) | 4000 psi | 3 |
 | 9 | BATT LOW (for 3 s) | 12.0 V | 3 |
 | 10 | IAT WARN | 150 F | 3 |
@@ -300,7 +301,7 @@ Only change to the vendor files: no LVGL include, no touch include, `Touch_Init(
 
 ## 11. Items not verified yet
 
-1. Jan 1 2027: hub 1.3 and display 1.7 run on the boards and passed the bench test of section 8 (values, WARN, alarm, mute, EXH BRAKE, RAIL LAG, sweep, all 7 looks, NO CAN DATA). Nothing is tested in the truck. The PC tests (`tools/`) passed for 1.2: all 66 screens per look, 40,000 random packets per look with memory checks, and a run of the real hub program. They were NOT run again for 1.3 / 1.7: run them before the next change (the `host_hub` mocks got `esp_wifi_set_max_tx_power` and `getChar` / `putChar` for hub 1.3, untested).
+1. Jan 1 2027: the hub and display 1.7 run on the boards and passed the bench test of section 8 (values, WARN, alarm, mute, EXH BRAKE, RAIL LAG, sweep, all 7 looks, NO CAN DATA). Hub 1.4 was checked on the board for RAIL LAG with the engine off and running. Nothing is tested in the truck. The PC tests (`tools/`) passed for 1.2 on Linux: all 66 screens per look, 40,000 random packets per look with memory checks, and a run of the real hub program. Jan 2 2027, for hub 1.4 / display 1.7: they passed again on Windows with MinGW g++ 16.2 (the hub test with new checks for RAIL LAG and `txpower`, all 66 screens per look, 3,000 random packets per look, the EGT test). That g++ has no address sanitizer, so the memory checks did NOT run, and the design pictures for the comparison were not on that PC. On Windows, from Git Bash: `G3_SAN="-O1 -g -fsanitize=undefined -fsanitize-undefined-trap-on-error" PYTHON=python G3_OUT=<folder> sh tools/host_hub/run.sh` (the same for `tools/render_previews/run.sh`). The PC tests do not cover `display.ino` (panel feed, clocking, tilt): that is tested on the board only.
 2. Panel: no tearing, flicker or stutter seen in the sweep in any look. What sets off the driver's miscount (see the top of this file) is not proven. It was seen at start-up on some boots, and once right after a new setting was saved to flash. Watch `driver_miscount` in `info`.
 3. Tilt: axes and signs checked by hand on a board (Jan 1 2027) for a gauge that faces the driver. Not checked in the truck. The screens in the pod are turned toward the driver and lean back, so truck pitch and roll mix a little in the reading; no correction for that yet.
 4. Done Nov 22 2026 with the C6 probe: 0x6D, 0x73, 0x87 answer on this ECM; 87 = 1/32 kPa confirmed, 73 x0.01 kPa plausible (no mechanical EBP gauge to compare). Hub v2 accept-all CAN filter + 0x30A listening: not run on the truck yet. Original note: PID support on this ECM: run `probe` (section 9). Byte layouts of 0x6D, 0x70, 0x71, 0x73, 0x87 follow SAE J1979-DA as published. Check raw bytes.

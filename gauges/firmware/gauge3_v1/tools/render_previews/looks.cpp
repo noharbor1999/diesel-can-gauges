@@ -9,6 +9,10 @@
 #include <stdlib.h>
 #include <string>
 #include <sys/stat.h>
+#ifdef _WIN32                 // MinGW: mkdir takes the name only
+#include <direct.h>
+#define mkdir(name, mode) _mkdir(name)
+#endif
 static uint16_t fb[480 * 480], face[480 * 480];
 static int find(const char* n) { for (int l = 0; l < LOOK_COUNT; l++) { std::string k = G3_LOOKS[l].name; for (char& c : k) c = c == ' ' ? '_' : (char)tolower(c); if (k == n) return l; } return -1; }
 static std::string file(int l) { std::string k = G3_LOOKS[l].name; for (char& c : k) c = c == ' ' ? '_' : (char)tolower(c); return k; }
