@@ -43,6 +43,7 @@
 #define G2_EBP_MIN_PSI     8.0f   // EBP must be at least this ...
 #define G2_EBP_OVER_BOOST  5.0f   // ... or this much above boost ("EBP rising")
 #define BATT_LOW_MS        3000   // battery must be low this long (cranking dips)
+#define HUB_TX_POWER_QDBM  44     // radio TX power limit in 0.25 dBm steps (8..84), see setup()
 #define KPA_TO_PSI         0.1450377f
 
 // ----------------------------------------------------------------- console on both USB ports
@@ -420,6 +421,11 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   esp_wifi_set_channel(G3_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
+  // TX power limit (0.25 dBm steps, 44 = 11 dBm): this DevKit clone is not heard by the displays at 18 dBm and above.
+  int8_t txq = 0;
+  esp_wifi_set_max_tx_power(HUB_TX_POWER_QDBM);
+  esp_wifi_get_max_tx_power(&txq);
+  if (txq != HUB_TX_POWER_QDBM) Con.println(F("TX power limit NOT SET"));
   if (esp_now_init() != ESP_OK) Con.println(F("ESP-NOW init FAILED"));
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BCAST, 6);
@@ -427,7 +433,7 @@ void setup() {
   esp_now_add_peer(&peer);
 
   obd_begin(PIN_CAN_TX, PIN_CAN_RX, &Con);
-  Con.printf("%s ready. MAC %s. Type 'help'.\n", FW_VERSION, WiFi.macAddress().c_str());
+  Con.printf("%s ready. MAC %s. TX power %.2f dBm. Type 'help'.\n", FW_VERSION, WiFi.macAddress().c_str(), txq / 4.0f);
 }
 
 void loop() {
