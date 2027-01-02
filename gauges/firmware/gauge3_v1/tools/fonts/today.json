@@ -1,0 +1,40 @@
+{
+ "licence": "Barlow Condensed, SIL Open Font License 1.1, (c) 2017 The Barlow Project Authors",
+ "fonts": [
+  {
+   "name": "FONT_BIG",
+   "ttf": "/usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-Bold.ttf",
+   "size": 150,
+   "chars": "DIGITS",
+   "hint": true
+  },
+  {
+   "name": "FONT_BIG2",
+   "ttf": "/usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-Bold.ttf",
+   "size": 108,
+   "chars": "DIGITS",
+   "hint": true
+  },
+  {
+   "name": "FONT_L",
+   "ttf": "/usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-ExtraBold.ttf",
+   "size": 58,
+   "chars": "ASCII",
+   "hint": true
+  },
+  {
+   "name": "FONT_M",
+   "ttf": "/usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-SemiBold.ttf",
+   "size": 38,
+   "chars": "ASCII",
+   "hint": true
+  },
+  {
+   "name": "FONT_S",
+   "ttf": "/usr/share/fonts/truetype/sand-box/google/Barlow Condensed/BarlowCondensed-SemiBold.ttf",
+   "size": 28,
+   "chars": "ASCII",
+   "hint": true
+  }
+ ]
+}

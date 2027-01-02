@@ -1,0 +1,89 @@
+{
+ "licence": "TeX Gyre Heros Condensed Bold, GUST Font License (LPPL-based, free to use, embed and modify), B. Jackowski and J. M. Nowacki on behalf of TeX users groups",
+ "fonts": [
+  {
+   "name": "FD_N124",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 124,
+   "chars": "0123456789.,-+ "
+  },
+  {
+   "name": "FD_N92",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 92,
+   "chars": "0123456789.,- "
+  },
+  {
+   "name": "FD_N90",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 90,
+   "chars": "0123456789.,- "
+  },
+  {
+   "name": "FD_N56",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 56,
+   "chars": "0123456789.,-+\u00b0 "
+  },
+  {
+   "name": "FD_N48",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 48,
+   "chars": "0123456789.,-+\u00b0 "
+  },
+  {
+   "name": "FD_66",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 66,
+   "chars": "NO SIGNAL"
+  },
+  {
+   "name": "FD_44",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 44,
+   "chars": "EGT BOOST BATTERY"
+  },
+  {
+   "name": "FD_40",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 40,
+   "chars": "INTAKE AIR"
+  },
+  {
+   "name": "FD_38",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 38,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  },
+  {
+   "name": "FD_36",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 36,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,-+%/\u00b0"
+  },
+  {
+   "name": "FD_34",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 34,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  },
+  {
+   "name": "FD_32",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 32,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  },
+  {
+   "name": "FD_30",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 30,
+   "chars": "UPPER"
+  },
+  {
+   "name": "FD_28",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 28,
+   "chars": "UPPER"
+  }
+ ]
+}

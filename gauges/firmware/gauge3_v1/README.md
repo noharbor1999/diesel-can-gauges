@@ -1,6 +1,16 @@
 # gauge3_v1 - 3-gauge A-pillar pod, starter firmware
 
-Truck: 2017 Ram 3500, 6.7 Cummins, pre-SGW. Status: compiles. NOT yet tested on hardware.
+Truck: 2017 Ram 3500, 6.7 Cummins, pre-SGW. Status: v3 runs on the boards. Hub 1.3 and display 1.7 passed the bench test on Jan 1 2027 (section 8, USB only). NOT tested in the truck. The PC tests (section 11) were NOT run again after the Jan 1 changes.
+
+**Jan 1 2027, first run on the boards: hub 1.3 / display 1.7.** Packet still `G3_VERSION 3`, so a hub and displays from 1.2 on work together. Changes found on the bench:
+- **Hub radio power is limited to 11 dBm** (`HUB_TX_POWER_QDBM`, command `txpower`). The hub board on hand is not heard at all at 18 dBm and above. Measured at about 1 m: 8.5 to 15 dBm = every packet, 17 dBm = 3 of 4, 18 and 19.5 dBm = none.
+- **The display feeds the panel itself** (`no_fb` and `on_bounce_empty` in `display.ino`). With the panel driver's own frame buffers (ESP-IDF 5.5, as built into the Arduino core 3.3.12), short stale dashes showed at the left of every 10th row on some starts and stayed until a restart. The driver picks which of its two small buffers to refill from a count that can get out of step. `info` reports it as `driver_miscount`; the display puts every block in the right buffer either way.
+- **The picture swap waits for the frame-complete event**, not for vsync.
+- **All three gauges beep together** for every alarm that has a buzzer, in step with the hub clock. Before, only the gauge that owns the alarm beeped.
+- **Tilt is read from the right sensor axes.** On this board +x is up in the picture, +y is right, +z goes into the screen. Before, roll used the wrong axis and pitch was reversed.
+- **Picture clocking** (display command `clock`): a screen can turn its own picture upright from its tilt sensor, however it sits in the pod. It costs drawing speed (section 6).
+
+**v3 (Jan 2027): looks.** Hub 1.2 / display 1.2, packet `G3_VERSION 3`. **Reflash the hub AND all 3 displays** (an older display shows NO SIGNAL with a v3 hub). Each gauge can use its own look. BLACKOUT is the default, TODAY is the original one. FACTORY, OLD IRON, RACE DASH, FLIGHT DECK and RISING FILL are in the list, but the knob does not offer them until they are drawn. The displays have a new flash layout with 7.5 MB for the program. The gauge role and all saved settings stay. The hub reads the MAX31855 with its own code and reports each probe fault.
 
 **v2 (Nov 22 2026), matched to the v4 drive log** (`../../obd2-sniff/decode/README.md`, section "v4 drive"): hub 1.1 / display 1.1, packet `G3_VERSION 2`. **Reflash the hub AND all 3 displays** (a v1 display shows NO SIGNAL with a v2 hub). Gauge 2 = BOOST 0-40 psi / EXH BRAKE (real EBP, PID 73) 0-80 psi with BRAKE HP. Gauge 3 VGT VANES page removed; RAIL LAG (> 2,500 psi for > 1 s) and new RAIL LOW (< 4,000 psi, engine running) alarms. The hub now also listens to the CAN-C broadcast 0x30A (byte 7 = exhaust-brake effort). New renders: `previews_v2/`.
 
@@ -36,13 +46,17 @@ Those older files use the MAX31856 amplifier and the GC9A01 1.28 in display. The
 | `hub/obd.cpp`, `obd.h` | TWAI CAN driver, ISO-TP (multi-frame) receive, poller, `probe` report |
 | `hub/knob.cpp`, `knob.h` | EC11 decoder and debounce |
 | `display/display.ino` | One sketch for all 3 displays. Role 1, 2 or 3 |
-| `display/ui.cpp`, `gfx.cpp`, `fonts.cpp` | Screen drawing (pure C++, also runs on a PC for previews) |
+| `display/ui.cpp`, `gfx.cpp` | Picks the look, shared helpers, drawing functions (pure C++, also runs on a PC) |
+| `display/look_*.cpp`, `fonts_*.cpp` | One pair per look. `tools/fonts/*.json` lists the characters and sizes of each font set |
+| `display/partitions.csv` | Flash layout of the displays |
+| `hub/egt.h` | Reads and checks the MAX31855 data |
 | `display/Display_ST7701.*`, `TCA9554PWR.*`, `I2C_Driver.*`, `Gyro_QMI8658.*` | Waveshare official demo drivers (see section 9) |
 | `hub/g3_packet.h`, `display/g3_packet.h` | Shared ESP-NOW packet. The two copies must be identical (`tools/check_shared.sh`) |
 | `firmware_bins/` | Compiled app binaries (bootloader, partitions, app) |
+| `previews_v3/` | All screens of each finished look, drawn by the firmware code |
 | `previews_v2/` | v2 PNG screens rendered from the real `ui.cpp` code, with Nov 22 drive values. `00_contact_sheet.png` shows all |
 | `previews/` | v1 renders (old ranges, VGT page). Kept for comparison |
-| `tools/` | `build_all.sh`, `make_fonts.py`, preview renderer |
+| `tools/` | `build_all.sh`, `make_fonts.py`, `render_previews/run.sh` (screen tests on a PC), `host_hub/run.sh` (hub tests on a PC) |
 | `vendor_ref/` | Waveshare schematic and the original vendor display files |
 
 ---
@@ -81,16 +95,19 @@ Displays: each Waveshare board gets 5 V and GND (USB-C or its power header). No 
 
 1. Install arduino-cli (install the official Arduino CLI).
 2. Install the core: `arduino-cli core install esp32:esp32@3.3.12`.
-3. Install the library: `arduino-cli lib install "Adafruit MAX31855 library"` (1.4.2 used). It also needs `Adafruit BusIO`.
+3. No extra library is necessary. The hub reads the MAX31855 with its own code (`hub/egt.h`), so the reading and its fault bits always belong to the same frame.
 4. No LVGL is necessary. The display draws with its own code.
 
-Board settings (FQBN), same for both boards:
+Board settings (FQBN). The two boards use a different partition scheme:
 
 ```
-esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=cdc,USBMode=hwcdc
+hub:      esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=cdc,USBMode=hwcdc
+display:  esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,PartitionScheme=custom,CDCOnBoot=cdc,USBMode=hwcdc
 ```
 
-In the Arduino IDE: Board "ESP32S3 Dev Module", Flash Size 16MB, PSRAM "OPI PSRAM", Partition "16M Flash (3MB APP/9.9MB FATFS)", USB CDC On Boot "Enabled", USB Mode "Hardware CDC and JTAG".
+`custom` makes the build use `display/partitions.csv`: two program slots of 7.5 MB in place of 3 MB. `nvs`, `otadata` and the first slot stay at the same addresses, so an upload keeps the gauge role and the saved values. With `custom` the tool does not check the size: the program must stay below 7,864,320 bytes (`tools/build_all.sh` checks it).
+
+In the Arduino IDE: Board "ESP32S3 Dev Module", Flash Size 16MB, PSRAM "OPI PSRAM", Partition "16M Flash (3MB APP/9.9MB FATFS)" for the hub and "Custom" for the displays, USB CDC On Boot "Enabled", USB Mode "Hardware CDC and JTAG".
 
 ---
 
@@ -138,6 +155,12 @@ Alternative: compile with `--build-property "compiler.cpp.extra_flags=-DGAUGE_RO
 
 Other display commands: `help`, `info`, `demo on` / `demo off` (shows the preview screens without the hub), `buzz`, `imu`.
 
+`info` also shows the hub signal in dBm, the drawing time and pictures per second, the panel rate, `late_swaps`, `clock` and `driver_miscount`. Its `quality` percentage is NOT radio loss: it also counts packets that arrived while a picture was being drawn and were replaced by a newer one, so it falls when a look draws slower than 20 pictures a second. To see radio loss, use the packet count in the `hub signal` line (20 a second = nothing lost).
+
+**Picture clocking:** `clock` measures which way is up and turns the picture to it (the screen must stand, not lie flat). `clock 30` sets 30 degrees clockwise by hand. `clock off` = the picture as built. The angle is saved. It is measured once and not followed while driving: corners, braking and hills push on the sensor too. A turned picture draws slower, measured in the FACTORY look: 50 ms a picture straight, 87 ms turned (16 to 10 pictures a second). For that reason SET LEVEL on the knob does not clock the screens (`CLOCK_ON_SET_LEVEL 0` in `display.ino`).
+
+Bench commands: `freeze on` / `freeze off` (stop drawing, the last picture stays), `pclk 6..24` (pixel clock in MHz, not saved), `shot` (sends the picture in memory to the PC as text, native USB port only).
+
 ---
 
 ## 7. Knob use (hub EC11)
@@ -158,6 +181,13 @@ On the SETTINGS page:
 4. Click to save. Hold to cancel.
 5. Turn past the last item to go back to MAIN. Turn before the first item to go to PEAK.
 
+**Look:** LOOK is the last item of each gauge. Gauge 3 also has LOOK ALL for all three.
+1. Click LOOK. The gauge shows its normal page in that look, with the name of the look.
+2. Turn to see the next look.
+3. Click to save. Hold to go back to the old one. After 30 s with no input it goes back by itself.
+
+From USB: `look`, `look 2 classic`, `look all blackout`.
+
 ---
 
 ## 8. Bench test (USB only, no truck)
@@ -169,7 +199,7 @@ You do not need the truck or a CAN simulator.
 3. Make sure that each display shows "NO CAN" at the top within 2 s. "NO SIGNAL" means the display gets no packets.
 4. Open the hub monitor. Type `sweep on`.
 5. Watch a 30 s cycle: idle, tow up a grade (EGT goes past ALARM, rail pressure lags), exhaust brake (gauge 2 changes to EXH BRAKE, about 58 psi and 80 HP), idle, low battery.
-6. Make sure that the EGT buzzer sounds at the EGT alarm. Click the knob. The buzzer must stop. The screen must not change.
+6. Make sure that the buzzers of all 3 displays sound together at the EGT alarm. Click the knob. The buzzers must stop. The screen must not change.
 7. Type `sweep off`.
 8. Set single values. Examples:
    - `set egt 1350`
@@ -180,9 +210,10 @@ You do not need the truck or a CAN simulator.
    - `set load 80`, `set pedal 85`, `set iat 120`, `set batt 11.5`, `set rpm 2000`
 9. Type `clear egt` to remove one value. Type `clear all` to remove all.
 10. Type `status` to see all values, their source and the alarm bits. Type `watch on` for 2 lines per second.
-11. Real EGT: connect a K-type probe to the MAX31855. Heat the tip with a lighter or hot water. Compare with the PerfectPrime TC41. The real reading is used in sweep mode too. Only `set egt` replaces it.
+11. Type `egt` to see the raw amplifier reading, the cold junction temperature and the faults. Real EGT: connect a K-type probe to the MAX31855. Heat the tip with a lighter or hot water. Compare with the PerfectPrime TC41. The real reading is used in sweep mode too. Only `set egt` replaces it.
 12. Knob without the EC11: type `click`, `hold`, `left`, `right`.
 13. Settings from USB: `settings` (list), `setting 1 1450` (example: EGT ALARM), `defaults`.
+14. Radio power: `txpower` shows it, `txpower 11` sets and saves it (2 to 20 dBm). `status` shows it as `radio=`.
 
 Starting values (editable, NOT truck specs):
 
@@ -199,6 +230,8 @@ Starting values (editable, NOT truck specs):
 | 8 | RAIL LOW (actual below this, engine > 400 rpm, > 1 s) | 4000 psi | 3 |
 | 9 | BATT LOW (for 3 s) | 12.0 V | 3 |
 | 10 | IAT WARN | 150 F | 3 |
+| 11, 12, 13 | LOOK | BLACKOUT | 1, 2, 3 |
+| 14 | LOOK ALL | (sets 11 to 13) | 3 |
 
 Where the v2 numbers come from (Nov 22 drive): boost max 32.3 psi at 82 % pedal; EBP 18-51 psi on pulls, 55-60 psi on the exhaust brake, peak 66; rail 4.3-25.7 kpsi, idle about 4,635 actual / 4,696 cmd, every lag over 2,500 psi lasted under 0.5 s. Boost 35/38 and EBP 65/70 are educated guesses / owner reports, not factory specs.
 
@@ -206,7 +239,19 @@ Gauge 2 logic (v2): BOOST (0-40 psi) shows under throttle; its second line shows
 
 Gauge 3 pages (v2): RAIL PRESSURE (0-30K psi, actual = arc + number, commanded = white tick + CMD line, taller pale segments from 27K psi = red-zone marker), ENGINE LOAD (0-100 %, white tick + PEDAL line), INTAKE AIR, BATTERY, PITCH / ROLL, then PEAK and SETTINGS. 5 page dots.
 
-Colour-blind design: no red/green. Blue = normal, amber = warn, white = alarm. Warn and alarm zones have taller arc segments. Text pills show WARN, HIGH, MUTED, RAIL LAG, RAIL LOW. Alarm = blinking white centre disc. EXH BRAKE mode = black text in a white box.
+Colour-blind design (this describes the look CLASSIC; BLACKOUT uses line weight, words and one colour, amber): no red/green. Blue = normal, amber = warn, white = alarm. Warn and alarm zones have taller arc segments. Text pills show WARN, HIGH, MUTED, RAIL LAG, RAIL LOW. Alarm = blinking white centre disc. EXH BRAKE mode = black text in a white box.
+
+### EGT probe faults
+
+The MAX31855 reports three separate faults: OPEN, SHORT TO GROUND and SHORT TO VCC. Type `egt` on the hub console to see which one is active, the raw reading, the cold junction temperature and how often each fault occurred. "NO ANSWER" means that the amplifier board does not reply at all. By default a reading with any fault is not shown: the gauge shows a probe fault instead.
+
+Many exhaust probes have a tip that is welded to the steel sheath ("grounded tip"). In a manifold that tip is connected to the truck ground. The MAX31855 is made for ungrounded probes, and its datasheet says not to connect T- to ground. Such a probe can give SHORT TO GROUND although the probe is good.
+
+`egt ground on` makes the hub accept readings that have only the SHORT TO GROUND fault. It is saved. `egt ground off` is the normal state.
+
+**CAUTION:** What this option risks: a probe wire that rubs through to the engine or the body gives the same fault. The amplifier can then measure at the rubbed spot, which is much cooler than the exhaust, so the gauge can read LOW while the real EGT is too high, with no warning. Differences in ground voltage can also add error. Before you use it: disconnect the probe from the amplifier, and measure the resistance from each probe wire to its steel sheath (a low value = grounded tip), and look at the full length of the cable. An ungrounded K-type probe, or an amplifier that is isolated from ground, does not need this option.
+
+The firmware expects a **K-type** probe and a **MAX31855K**. The type of the probe from the old tuner kit is not known. Compare it with a K-type meter (section 8, step 11) at two temperatures before you rely on it. If the cold junction line is near air temperature but the probe reads wrong by a large part, the probe is another type.
 
 ---
 
@@ -255,10 +300,14 @@ Only change to the vendor files: no LVGL include, no touch include, `Touch_Init(
 
 ## 11. Items not verified yet
 
-1. No code has run on real hardware. Only compile tests and PC renders.
-2. ST7701 double-buffer swap with bounce buffers: expected to work (ESP-IDF RGB panel feature). Check for tearing or flicker.
-3. QMI8658 axis directions and signs for pitch/roll in the pod. Use `imu` and `IMU_PITCH_SIGN` / `IMU_ROLL_SIGN` in `display.ino`.
+1. Jan 1 2027: hub 1.3 and display 1.7 run on the boards and passed the bench test of section 8 (values, WARN, alarm, mute, EXH BRAKE, RAIL LAG, sweep, all 7 looks, NO CAN DATA). Nothing is tested in the truck. The PC tests (`tools/`) passed for 1.2: all 66 screens per look, 40,000 random packets per look with memory checks, and a run of the real hub program. They were NOT run again for 1.3 / 1.7: run them before the next change (the `host_hub` mocks got `esp_wifi_set_max_tx_power` and `getChar` / `putChar` for hub 1.3, untested).
+2. Panel: no tearing, flicker or stutter seen in the sweep in any look. What sets off the driver's miscount (see the top of this file) is not proven. It was seen at start-up on some boots, and once right after a new setting was saved to flash. Watch `driver_miscount` in `info`.
+3. Tilt: axes and signs checked by hand on a board (Jan 1 2027) for a gauge that faces the driver. Not checked in the truck. The screens in the pod are turned toward the driver and lean back, so truck pitch and roll mix a little in the reading; no correction for that yet.
 4. Done Nov 22 2026 with the C6 probe: 0x6D, 0x73, 0x87 answer on this ECM; 87 = 1/32 kPa confirmed, 73 x0.01 kPa plausible (no mechanical EBP gauge to compare). Hub v2 accept-all CAN filter + 0x30A listening: not run on the truck yet. Original note: PID support on this ECM: run `probe` (section 9). Byte layouts of 0x6D, 0x70, 0x71, 0x73, 0x87 follow SAE J1979-DA as published. Check raw bytes.
 5. EC11 steps per detent. If one click moves 2 steps, or 2 clicks move 1 step, change `KNOB_STEPS_PER_DETENT` in `hub/knob.h`.
-6. Amplifier: this firmware uses MAX31855. `../../PARTS.csv` lists a MAX31856 on order. Confirm which board you have. The MAX31856 needs a different driver.
-7. ESP-NOW range in the cab with the hub under the dash.
+6. Amplifier: this firmware uses the MAX31855 (the board that is on hand). `../../PARTS.csv` still lists a MAX31856, which needs a different driver.
+7. The probe in the manifold: its type and whether its tip is grounded are not known. See "EGT probe faults" in section 8.
+8. Frame rate of each look on the board, measured on gauge 2 during the sweep (pictures a second): FLIGHT DECK 17 to 18, RISING FILL 17 to 19, RACE DASH 15 to 16, FACTORY 14 to 19, CLASSIC 15, OLD IRON 12 to 14, BLACKOUT 10 in the sweep and 20 with steady values (why it is the slowest in the sweep was not looked into). How it looks at night: not checked.
+9. ESP-NOW range in the cab with the hub under the dash. On the bench at about 1 m the displays hear the hub at -24 to -46 dBm with the hub at 11 dBm.
+10. Picture clocking costs about 35 ms a picture. To make it cheap, and to speed up every look, draw only what changed: the face is copied whole (460 KB) for every picture today.
+11. `quality` in the display's `info` should count lost packets where they are received, not where they are drawn (section 6).

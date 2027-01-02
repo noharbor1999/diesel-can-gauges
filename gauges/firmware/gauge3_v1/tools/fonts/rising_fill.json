@@ -1,0 +1,77 @@
+{
+ "licence": "Poppins, SIL Open Font License 1.1, (c) 2020 The Poppins Project Authors",
+ "fonts": [
+  {
+   "name": "RF_N112",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 160.46,
+   "chars": "0123456789.-−"
+  },
+  {
+   "name": "RF_N106",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 151.86,
+   "chars": "0123456789.-−"
+  },
+  {
+   "name": "RF_N80",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 114.61,
+   "chars": "0123456789.,-−+°"
+  },
+  {
+   "name": "RF_N76",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 108.88,
+   "chars": "0123456789.-−+°"
+  },
+  {
+   "name": "RF_62B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 62,
+   "chars": "NO SIGNAL"
+  },
+  {
+   "name": "RF_36B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 36,
+   "chars": "RAIL LOW LAG EBP BOOST HIGH!"
+  },
+  {
+   "name": "RF_32B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 32,
+   "chars": "0123456789.,-− "
+  },
+  {
+   "name": "RF_30B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 30,
+   "chars": "UPPER"
+  },
+  {
+   "name": "RF_28B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 28,
+   "chars": "UPPER"
+  },
+  {
+   "name": "RF_26B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 26,
+   "chars": "UPPER"
+  },
+  {
+   "name": "RF_24B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
+   "size": 24,
+   "chars": "UPPER"
+  },
+  {
+   "name": "RF_24M",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf",
+   "size": 24,
+   "chars": "UPPER"
+  }
+ ]
+}

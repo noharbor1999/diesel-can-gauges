@@ -343,8 +343,8 @@ void ST7701_Init()
     },
     .data_width = ESP_PANEL_LCD_RGB_DATA_WIDTH,
     .bits_per_pixel = ESP_PANEL_LCD_RGB_PIXEL_BITS,
-    .num_fbs = ESP_PANEL_LCD_RGB_FRAME_BUF_NUM,
-    .bounce_buffer_size_px = 10 * ESP_PANEL_LCD_HEIGHT,
+    .num_fbs = 0,                                                   // gauge3_v1: the sketch owns the pictures, see no_fb below
+    .bounce_buffer_size_px = ESP_PANEL_LCD_RGB_BOUNCE_BUF_SIZE,     // 10 rows
     .psram_trans_align = 64,
     .hsync_gpio_num = ESP_PANEL_LCD_PIN_NUM_RGB_HSYNC,
     .vsync_gpio_num = ESP_PANEL_LCD_PIN_NUM_RGB_VSYNC,
@@ -372,13 +372,19 @@ void ST7701_Init()
     .flags = {
       .disp_active_low = 0,
       .refresh_on_demand = 0,
-      .fb_in_psram = true,
-      .double_fb = true,
-      .no_fb = 0,
+      // gauge3_v1: no_fb. The driver keeps NO frame buffer and asks the sketch for every 10-row block
+      // (on_bounce_empty in display.ino). Reason: with its own frame buffers, the driver of ESP-IDF 5.5 chooses which
+      // of its two blocks to refill from a running count that is never set right again in this build
+      // (CONFIG_LCD_RGB_RESTART_IN_VSYNC). Once that count is out of step (seen on some starts, trigger not proven),
+      // it refills each block while that block is already going out: short stale dashes at the left of every 10th row.
+      .fb_in_psram = false,
+      .double_fb = false,
+      .no_fb = 1,
       .bb_invalidate_cache = 0,
     },
   };
-  esp_lcd_new_rgb_panel(&rgb_config, &panel_handle); 
+  if (esp_lcd_new_rgb_panel(&rgb_config, &panel_handle) != ESP_OK) printf("RGB panel: create FAILED\r\n");
+  LCD_BeforeStart();   // gauge3_v1: the sketch makes its pictures and registers its callbacks BEFORE the panel starts sending
   // esp_lcd_rgb_panel_event_callbacks_t cbs = {
   //   .on_vsync = example_on_vsync_event,
   // };

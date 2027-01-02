@@ -1,0 +1,365 @@
+{
+ "licence": "Roboto, SIL Open Font License 1.1, (c) 2011 The Roboto Project Authors",
+ "fonts": [
+  {
+   "name": "FA_N84",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 84,
+   "axes": {
+    "wght": 700,
+    "wdth": 82
+   },
+   "chars": "0123456789.,-+ "
+  },
+  {
+   "name": "FA_N70",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 70,
+   "axes": {
+    "wght": 700,
+    "wdth": 75
+   },
+   "chars": "0123456789.,-+ "
+  },
+  {
+   "name": "FA_N78",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 78,
+   "axes": {
+    "wght": 700,
+    "wdth": 82
+   },
+   "chars": "0123456789.-"
+  },
+  {
+   "name": "FA_N78T",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 78,
+   "axes": {
+    "wght": 700,
+    "wdth": 75
+   },
+   "chars": "0123456789+-"
+  },
+  {
+   "name": "FA_S58",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 58,
+   "axes": {
+    "wght": 700,
+    "wdth": 75
+   },
+   "chars": "0123456789.+-°"
+  },
+  {
+   "name": "FA_S36",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 36,
+   "axes": {
+    "wght": 700,
+    "wdth": 75
+   },
+   "chars": "0123456789.+-°"
+  },
+  {
+   "name": "FA_L25",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 25,
+   "axes": {
+    "wght": 500,
+    "wdth": 74
+   },
+   "chars": "0123456789K"
+  },
+  {
+   "name": "FA_L24",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 500,
+    "wdth": 70
+   },
+   "chars": "0123456789K"
+  },
+  {
+   "name": "FA_H38",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 38,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "EGT RAIL LOAD"
+  },
+  {
+   "name": "FA_H31",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 31,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "BOOST"
+  },
+  {
+   "name": "FA_H28",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 28,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_H24",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 600,
+    "wdth": 75
+   },
+   "chars": "BATTERY"
+  },
+  {
+   "name": "FA_H24B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 700,
+    "wdth": 75
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_H25",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 25,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  },
+  {
+   "name": "FA_P24",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_P25",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 25,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ !+"
+  },
+  {
+   "name": "FA_P26",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 26,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_P28",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 28,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "WARN HOT LOW"
+  },
+  {
+   "name": "FA_P30",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 30,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ !+"
+  },
+  {
+   "name": "FA_P31",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 31,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "RAIL LAG LOW BOOST EBP HIGH!"
+  },
+  {
+   "name": "FA_U26",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 26,
+   "axes": {
+    "wght": 500,
+    "wdth": 80
+   },
+   "chars": "PSI°FV%EBP"
+  },
+  {
+   "name": "FA_I26",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 26,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "IMU N/A"
+  },
+  {
+   "name": "FA_I27",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 27,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_I27B",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 27,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "EBP BOOST HIGH 0123456789.-"
+  },
+  {
+   "name": "FA_D25",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 25,
+   "axes": {
+    "wght": 700,
+    "wdth": 75
+   },
+   "chars": "DIFF +-,0123456789"
+  },
+  {
+   "name": "FA_G24",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 500,
+    "wdth": 80
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_G24N",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 500,
+    "wdth": 75
+   },
+   "chars": "0123456789-"
+  },
+  {
+   "name": "FA_G24M",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 500,
+    "wdth": 76
+   },
+   "chars": "STARTING VALUES, NOT SPECS HOLD = CANCEL"
+  },
+  {
+   "name": "FA_W24",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 24,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "CHECK HUB POWER"
+  },
+  {
+   "name": "FA_R27",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 27,
+   "axes": {
+    "wght": 500,
+    "wdth": 80
+   },
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ "
+  },
+  {
+   "name": "FA_R32",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 32,
+   "axes": {
+    "wght": 500,
+    "wdth": 80
+   },
+   "chars": "BOOST EBP BRAKE RAIL CMD LOAD INTAKE BATT MIN"
+  },
+  {
+   "name": "FA_V36",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 36,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "UPPER"
+  },
+  {
+   "name": "FA_T32",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 32,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "SETTINGS"
+  },
+  {
+   "name": "FA_B54",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 54,
+   "axes": {
+    "wght": 700,
+    "wdth": 80
+   },
+   "chars": "NO SIGNAL"
+  },
+  {
+   "name": "FA_B40",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 40,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "NO TILT"
+  },
+  {
+   "name": "FA_N30",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "size": 30,
+   "axes": {
+    "wght": 600,
+    "wdth": 80
+   },
+   "chars": "NOW °F-0123456789"
+  }
+ ]
+}

@@ -11,7 +11,7 @@
 #include <stddef.h>
 
 #define G3_MAGIC        0x4733      // "G3"
-#define G3_VERSION      2           // v2 (Nov 22 2026): VGT removed, BRAKE HP added. Reflash hub AND all 3 displays
+#define G3_VERSION      3           // v3 (Jan 2027): LOOK per gauge added. Reflash the hub AND all 3 displays
 #define G3_NET_ID       0x5A        // change on hub AND displays if another pod is near
 #define G3_WIFI_CHANNEL 1           // ESP-NOW channel, same on all boards
 #define G3_TX_PERIOD_MS 50          // 20 Hz
@@ -66,12 +66,40 @@ enum : uint32_t {
 #define A_BUZZ_G3 (A_FRP_MM | A_FRP_LOW)
 #define A_BUZZ_ALL (A_BUZZ_G1 | A_BUZZ_G2 | A_BUZZ_G3)
 
+// ---- looks: how a screen is drawn. The hub stores the choice, each display draws its own. ----
+// The number is stored in NVS: never renumber, only add at the end (before LOOK_COUNT).
+enum LookId : uint8_t {
+  LOOK_BLACKOUT = 0, LOOK_TODAY, LOOK_FACTORY, LOOK_OLD_IRON, LOOK_RACE_DASH, LOOK_FLIGHT_DECK, LOOK_RISING_FILL,
+  LOOK_COUNT
+};
+#define LOOK_DEFAULT LOOK_BLACKOUT
+// 1 = the knob offers it. Keep 0 until display/look_<name>.cpp draws every screen (until then it shows BLACKOUT).
+#define LOOK_READY_FACTORY     1
+#define LOOK_READY_OLD_IRON    1
+#define LOOK_READY_RACE_DASH   1
+#define LOOK_READY_FLIGHT_DECK 1
+#define LOOK_READY_RISING_FILL 1
+struct LookDef { const char* name; uint8_t ready; };
+static const LookDef G3_LOOKS[LOOK_COUNT] = {
+  {"BLACKOUT", 1}, {"CLASSIC", 1}, {"FACTORY", LOOK_READY_FACTORY}, {"OLD IRON", LOOK_READY_OLD_IRON},
+  {"RACE DASH", LOOK_READY_RACE_DASH}, {"FLIGHT DECK", LOOK_READY_FLIGHT_DECK}, {"RISING FILL", LOOK_READY_RISING_FILL},
+};
+static inline bool g3_look_ok(int l) { return l >= 0 && l < LOOK_COUNT && G3_LOOKS[l].ready; }
+// next / previous look that is ready, round and round
+static inline int g3_look_step(int l, int d) {
+  if (l < 0 || l >= LOOK_COUNT) l = LOOK_DEFAULT;
+  int s = d < 0 ? -1 : 1; for (int n = d < 0 ? -d : d; n > 0; n--) do l = (l + s + LOOK_COUNT) % LOOK_COUNT; while (!G3_LOOKS[l].ready);
+  return l;
+}
+
 // ---- settings (stored in hub NVS, edited with the knob) ----
 // ALL DEFAULTS ARE EDITABLE STARTING VALUES, NOT FACTORY TRUCK SPECS.
 enum SetId : uint8_t {
   S_EGT_WARN = 0, S_EGT_ALARM,
   S_BOOST_WARN, S_BOOST_ALARM, S_EBP_WARN, S_EBP_ALARM, S_G2_DELAY,
   S_FRP_MM, S_FRP_LOW, S_BATT_LOW, S_IAT_WARN,
+  S_LOOK1, S_LOOK2, S_LOOK3,   // LookId of each gauge
+  S_LOOK_ALL,                  // not stored: the common look, or -1 when the gauges differ. Saving it sets all 3
   S_COUNT
 };
 struct SettingDef { const char* name; const char* unit; float def, mn, mx, step; uint8_t gauge; uint8_t decimals; };
@@ -88,7 +116,12 @@ static const SettingDef G3_SETTINGS[S_COUNT] = {
   {"RAIL LOW",     "PSI",   4000,   1000,  10000,  250,   3, 0},   // act below this, engine running (idle min seen 4,456)
   {"BATT LOW",     "V",     12.0f,   10.0f,  14.0f, 0.1f,  3, 1},
   {"IAT WARN",     "\x7f" "F", 150,     80,    250,     5,   3, 0},
+  {"LOOK",         "",  LOOK_DEFAULT,   0, LOOK_COUNT - 1, 1, 1, 0},   // value = LookId, shown by name
+  {"LOOK",         "",  LOOK_DEFAULT,   0, LOOK_COUNT - 1, 1, 2, 0},
+  {"LOOK",         "",  LOOK_DEFAULT,   0, LOOK_COUNT - 1, 1, 3, 0},
+  {"LOOK ALL",     "",  LOOK_DEFAULT,   0, LOOK_COUNT - 1, 1, 3, 0},
 };
+static inline bool g3_is_look(int set_id) { return set_id >= S_LOOK1 && set_id <= S_LOOK_ALL; }
 #define G3_MISMATCH_MS 1000   // rail lag / rail low must last this long before the alarm
 
 #pragma pack(push, 1)
@@ -113,6 +146,7 @@ struct G3Packet {
   uint8_t  bright_count;   // increments when brightness changes (shows a toast)
   float    set_val[S_COUNT];
   float    edit_val;       // value being edited (valid when F_SET_EDIT)
+  uint8_t  look[3];        // LookId each gauge must draw NOW (while a LOOK is being edited: the one on trial)
   uint16_t crc;            // CRC-16/CCITT over all bytes before crc
 };
 #pragma pack(pop)

@@ -95,4 +95,5 @@ void LCD_addWindow(uint16_t Xstart, uint16_t Ystart, uint16_t Xend, uint16_t Yen
 
 // backlight
 void Backlight_Init();
+void LCD_BeforeStart();   // gauge3_v1: in display.ino. Called by LCD_Init() after the panel is made and before it starts sending
 void Set_Backlight(uint8_t Light);  

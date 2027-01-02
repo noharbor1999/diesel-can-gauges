@@ -1,0 +1,125 @@
+{
+ "licence": "TeX Gyre Heros and TeX Gyre Heros Cn, GUST Font License (LPPL 1.3c), (c) B. Jackowski and J. M. Nowacki, on behalf of TeX users groups",
+ "fonts": [
+  {
+   "name": "OI_D118",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf",
+   "size": 118,
+   "chars": "0123456789"
+  },
+  {
+   "name": "OI_D92",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf",
+   "size": 92,
+   "chars": "0123456789"
+  },
+  {
+   "name": "OI_D88",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf",
+   "size": 88,
+   "chars": "0123456789"
+  },
+  {
+   "name": "OI_D65",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf",
+   "size": 65,
+   "chars": "0123456789"
+  },
+  {
+   "name": "OI_D34",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheros-bold.otf",
+   "size": 34,
+   "chars": "0123456789.,-"
+  },
+  {
+   "name": "OI_F80",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 80,
+   "chars": "HIGH"
+  },
+  {
+   "name": "OI_F72",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 72,
+   "chars": "HIGH"
+  },
+  {
+   "name": "OI_F60",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 60,
+   "chars": "NO SIGNAL"
+  },
+  {
+   "name": "OI_F59",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 58.7,
+   "chars": "WARN HOT LOW HIGH"
+  },
+  {
+   "name": "OI_F52",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 52,
+   "chars": "BRAKE"
+  },
+  {
+   "name": "OI_F51",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 51.1,
+   "chars": "WARN"
+  },
+  {
+   "name": "OI_F49",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 49,
+   "chars": "HIGH RAIL LAG"
+  },
+  {
+   "name": "OI_F47",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 47,
+   "chars": "RAIL LOW LAG EBP HIGH BOOST"
+  },
+  {
+   "name": "OI_F39",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 39,
+   "chars": "BOOST EBP HIGH RAIL LAG LOW"
+  },
+  {
+   "name": "OI_F36",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 36,
+   "chars": "NOW 0123456789-F"
+  },
+  {
+   "name": "OI_F34",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 34,
+   "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_"
+  },
+  {
+   "name": "OI_F32",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 32,
+   "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_"
+  },
+  {
+   "name": "OI_F30",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 30,
+   "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_"
+  },
+  {
+   "name": "OI_F29",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 29,
+   "chars": "PEDAL 0123456789%-."
+  },
+  {
+   "name": "OI_F28",
+   "ttf": "/usr/share/texmf/fonts/opentype/public/tex-gyre/texgyreheroscn-bold.otf",
+   "size": 28,
+   "chars": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_"
+  }
+ ]
+}

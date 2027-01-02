@@ -1,0 +1,167 @@
+{
+ "licence": "Anton, SIL Open Font License 1.1, (c) 2020 The Anton Project Authors; Roboto, SIL Open Font License 1.1, (c) 2011 The Roboto Project Authors",
+ "fonts": [
+  {
+   "name": "RD_B144",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 144,
+   "slant": 11,
+   "chars": "0123456789.,+-"
+  },
+  {
+   "name": "RD_B134",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 134,
+   "slant": 11,
+   "chars": "0123456789.,+-"
+  },
+  {
+   "name": "RD_B126",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 126,
+   "slant": 11,
+   "chars": "0123456789.,+-"
+  },
+  {
+   "name": "RD_B104",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 104,
+   "slant": 11,
+   "chars": "0123456789.,+-"
+  },
+  {
+   "name": "RD_P96",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 96,
+   "slant": 11,
+   "chars": "0123456789.,+-"
+  },
+  {
+   "name": "RD_T78",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 78,
+   "slant": 11,
+   "chars": "0123456789.,+-°"
+  },
+  {
+   "name": "RD_T63",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 63,
+   "slant": 11,
+   "chars": "0123456789.,+-°"
+  },
+  {
+   "name": "RD_T53",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 53,
+   "slant": 11,
+   "chars": "0123456789.,+-°"
+  },
+  {
+   "name": "RD_W84",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 84,
+   "slant": 11,
+   "chars": "NO SIGNAL"
+  },
+  {
+   "name": "RD_W74",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 74,
+   "slant": 11,
+   "chars": "TILT N/A"
+  },
+  {
+   "name": "RD_U30",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 30,
+   "slant": 11,
+   "chars": "°FPSI%V"
+  },
+  {
+   "name": "RD_U28",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 28,
+   "slant": 11,
+   "chars": "°F"
+  },
+  {
+   "name": "RD_N40",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 40,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  },
+  {
+   "name": "RD_N33",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 33,
+   "chars": "0123456789.,+- PSI%°FV"
+  },
+  {
+   "name": "RD_N32",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 32,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  },
+  {
+   "name": "RD_N30",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 30,
+   "chars": "0123456789.,+- PSI%°FV"
+  },
+  {
+   "name": "RD_N28",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 28,
+   "chars": "0123456789.,+-N/A"
+  },
+  {
+   "name": "RD_N26",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 26,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  },
+  {
+   "name": "RD_N22",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 22,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  },
+  {
+   "name": "RD_N21",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf",
+   "cap": 21,
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  },
+  {
+   "name": "RD_L22",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 22,
+   "axes": {
+    "wght": 750,
+    "wdth": 75
+   },
+   "chars": "PEAK EBP BRAKE PEDAL LOW LIMIT BOOST"
+  },
+  {
+   "name": "RD_L21",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 21,
+   "axes": {
+    "wght": 750,
+    "wdth": 75
+   },
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  },
+  {
+   "name": "RD_L20",
+   "ttf": "/usr/share/fonts/truetype/google-fonts/ofl/roboto/Roboto[wdth,wght].ttf",
+   "cap": 20,
+   "axes": {
+    "wght": 750,
+    "wdth": 75
+   },
+   "chars": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -./+=%°,?&"
+  }
+ ]
+}

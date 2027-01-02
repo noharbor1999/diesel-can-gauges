@@ -14,13 +14,13 @@
 #include <esp_now.h>
 #include <esp_wifi.h>
 #include <Preferences.h>
-#include <Adafruit_MAX31855.h>
 #include "g3_packet.h"
+#include "egt.h"
 #include "obd.h"
 #include "obd_pids.h"
 #include "knob.h"
 
-#define FW_VERSION "gauge3_v1 hub 1.1"
+#define FW_VERSION "gauge3_v1 hub 1.3"   // 1.3: radio power limit (HUB_TX_POWER_QDBM, 'txpower'). Packet unchanged, screens stay 1.2
 
 // ----------------------------------------------------------------- PIN TABLE
 // (ESP32-S3-WROOM-1 N16R8: GPIO26-32 = flash, GPIO33-37 = OPI PSRAM, GPIO19/20 = USB,
@@ -36,6 +36,7 @@
 
 // ----------------------------------------------------------------- tuning
 #define FOCUS_IDLE_MS      8000   // focus auto-clears after this idle time
+#define LOOK_IDLE_MS       30000  // the same, while a LOOK is on trial: time to look at it
 #define G2_BACK_TO_BOOST_MS 300   // EXH BRAKE -> BOOST delay (BOOST -> EXH BRAKE delay is a knob setting)
 #define RAIL_RUNNING_RPM   400    // engine counts as running above this (RAIL LOW check)
 #define G2_PEDAL_LOW_PCT   5.0f   // pedal below this = "off throttle"
@@ -43,6 +44,7 @@
 #define G2_EBP_MIN_PSI     8.0f   // EBP must be at least this ...
 #define G2_EBP_OVER_BOOST  5.0f   // ... or this much above boost ("EBP rising")
 #define BATT_LOW_MS        3000   // battery must be low this long (cranking dips)
+#define HUB_TX_POWER_QDBM  44     // radio power limit in 0.25 dBm steps (44 = 11 dBm). See tx_power_set()
 #define KPA_TO_PSI         0.1450377f
 
 // ----------------------------------------------------------------- console on both USB ports
@@ -54,7 +56,18 @@ class DualPrint : public Print {
 static DualPrint Con;
 
 static Preferences prefs;
-static Adafruit_MAX31855 tc(PIN_EGT_SCK, PIN_EGT_CS, PIN_EGT_SO);   // software SPI (read-only chip)
+
+// ----------------------------------------------------------------- radio power
+// This DevKit clone is NOT heard by the screens at full power: on the bench (Jan 1 2027) it was heard at 17 dBm
+// and below and not at 18 dBm and above. The cause is not known (antenna match or the board's 3.3 V supply).
+// So the hub limits its power. 'txpower <dBm>' changes and saves it. Call only after Wi-Fi has started.
+static int8_t tx_q = 0;                            // what the radio reports back, 0.25 dBm steps
+static void tx_power_set(int q) {
+  if (q < 8) q = 8;                                // 2 dBm
+  if (q > 80) q = 80;                              // 20 dBm
+  esp_wifi_set_max_tx_power((int8_t)q);            // the radio rounds down to its nearest step
+  esp_wifi_get_max_tx_power(&tx_q);
+}
 
 // ----------------------------------------------------------------- state
 static G3Packet pk;                // the packet being built (also the hub's UI state)
@@ -65,7 +78,11 @@ static float ov_val[V_COUNT];
 static bool sweep = false;
 static uint32_t sweep_t0 = 0;
 static bool watch = false;
-static float egt_f = NAN; static uint32_t egt_ms = 0; static bool probe_ok = false; static uint8_t tc_fault = 0;
+static float egt_f = NAN; static uint32_t egt_ms = 0; static bool probe_ok = false;
+static EgtFrame egt_raw = {0, 0, 0, EGT_NO_CHIP};   // last frame, as read
+static uint32_t egt_n[4] = {0, 0, 0, 0};           // frames with: open, short to GND, short to VCC, no answer
+static uint32_t egt_frames = 0;
+static bool egt_accept_gnd = false;                // console option, saved. OFF: a short-to-ground fault blanks the gauge
 static bool editing = false; static float edit_val = 0;
 static uint32_t last_input = 0, bright_save_at = 0;
 static bool g2_ebp = false; static uint32_t g2_t = 0;
@@ -79,16 +96,35 @@ static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 static inline bool V(int i) { return (valid >> i) & 1; }
 
 // ----------------------------------------------------------------- settings in NVS
+static int look_of(int g) { return (int)pk.set_val[S_LOOK1 + g]; }        // g = 0..2
+// Fill in LOOK ALL and the looks to draw now. While a LOOK is being edited, the gauge(s) show the one on trial.
+static void looks_sync() {
+  pk.set_val[S_LOOK_ALL] = look_of(0) == look_of(1) && look_of(1) == look_of(2) ? look_of(0) : -1;
+  for (int g = 0; g < 3; g++) pk.look[g] = (uint8_t)look_of(g);
+  if (!editing || pk.focus < FOCUS_G1 || pk.focus > FOCUS_G3) return;
+  int id = g3_settings_id(pk.focus, pk.set_idx);
+  if (id == S_LOOK_ALL) for (int g = 0; g < 3; g++) pk.look[g] = (uint8_t)edit_val;
+  else if (g3_is_look(id)) pk.look[pk.focus - 1] = (uint8_t)edit_val;
+}
 static void settings_load() {
   for (int i = 0; i < S_COUNT; i++) {
-    char k[8]; snprintf(k, sizeof k, "s%d", i);
+    char k[14]; snprintf(k, sizeof k, "s%d", i);
     float v = prefs.getFloat(k, G3_SETTINGS[i].def);
-    if (v < G3_SETTINGS[i].mn || v > G3_SETTINGS[i].mx) v = G3_SETTINGS[i].def;
+    if (!(v >= G3_SETTINGS[i].mn && v <= G3_SETTINGS[i].mx) || (g3_is_look(i) && !g3_look_ok((int)v))) v = G3_SETTINGS[i].def;
     pk.set_val[i] = v;
   }
+  looks_sync();
   pk.brightness = prefs.getUChar("bright", 70);
 }
-static void setting_save(int i) { char k[8]; snprintf(k, sizeof k, "s%d", i); prefs.putFloat(k, pk.set_val[i]); }
+static void setting_save(int i) {
+  if (i == S_LOOK_ALL) { looks_sync(); return; }   // not stored, it follows the other three
+  char k[14]; snprintf(k, sizeof k, "s%d", i); prefs.putFloat(k, pk.set_val[i]);
+}
+static void setting_set(int i, float v) {          // set and save one setting. LOOK ALL writes the three LOOKs
+  if (i == S_LOOK_ALL) { for (int g = 0; g < 3; g++) { pk.set_val[S_LOOK1 + g] = v; setting_save(S_LOOK1 + g); } }
+  else { pk.set_val[i] = v; setting_save(i); }
+  looks_sync();
+}
 static float S(int i) { return pk.set_val[i]; }
 
 // ----------------------------------------------------------------- bench sweep (30 s cycle)
@@ -122,14 +158,25 @@ static void sweep_values(float* t_out, uint16_t* vmask, bool egt_from_probe) {
 }
 
 // ----------------------------------------------------------------- inputs -> values
+static uint32_t egt_read_frame() {                // MAX31855: read only, data changes on the falling clock edge
+  uint32_t v = 0;
+  digitalWrite(PIN_EGT_SCK, LOW); digitalWrite(PIN_EGT_CS, LOW); delayMicroseconds(2);
+  for (int i = 0; i < 32; i++) {
+    digitalWrite(PIN_EGT_SCK, HIGH); delayMicroseconds(1);
+    v = (v << 1) | (digitalRead(PIN_EGT_SO) ? 1u : 0u);
+    digitalWrite(PIN_EGT_SCK, LOW); delayMicroseconds(1);
+  }
+  digitalWrite(PIN_EGT_CS, HIGH);                  // also starts the next conversion
+  return v;
+}
 static void read_egt() {
   static uint32_t next = 0;
   if (millis() < next) return;
   next = millis() + 200;                          // MAX31855 converts every ~100 ms
-  double c = tc.readCelsius();
-  tc_fault = tc.readError();
-  if (isnan(c) || tc_fault) { probe_ok = false; return; }
-  float f = c * 9.0 / 5.0 + 32.0;
+  egt_raw = egt_decode(egt_read_frame()); egt_frames++;
+  for (int i = 0; i < 4; i++) if (egt_raw.fault & (1 << i)) egt_n[i]++;
+  if (!egt_usable(egt_raw, egt_accept_gnd)) { probe_ok = false; egt_f = NAN; return; }   // never show a faulted reading
+  float f = egt_raw.probe_c * 9.f / 5.f + 32.f;
   egt_f = isnan(egt_f) ? f : egt_f + 0.5f * (f - egt_f);
   egt_ms = millis(); probe_ok = true;
 }
@@ -250,7 +297,8 @@ static void on_turn(int d) {
   if (pk.page[g] == PAGE_SETTINGS) {
     int n = g3_settings_count(gn);
     if (editing) {
-      const SettingDef& sd = G3_SETTINGS[g3_settings_id(gn, pk.set_idx)];
+      int id = g3_settings_id(gn, pk.set_idx); const SettingDef& sd = G3_SETTINGS[id];
+      if (g3_is_look(id)) { edit_val = g3_look_step((int)edit_val, d); return; }
       edit_val += d * sd.step; if (edit_val < sd.mn) edit_val = sd.mn; if (edit_val > sd.mx) edit_val = sd.mx;
       edit_val = roundf(edit_val / sd.step) * sd.step;
       return;
@@ -281,8 +329,8 @@ static void on_click() {
   last_input = millis();
   if (pk.focus >= FOCUS_G1 && pk.focus <= FOCUS_G3 && pk.page[pk.focus - 1] == PAGE_SETTINGS) {
     int id = g3_settings_id(pk.focus, pk.set_idx);
-    if (!editing) { editing = true; edit_val = pk.set_val[id]; }
-    else { pk.set_val[id] = edit_val; setting_save(id); editing = false; }
+    if (!editing) { editing = true; edit_val = pk.set_val[id]; if (id == S_LOOK_ALL && edit_val < 0) edit_val = look_of(2); }
+    else { editing = false; setting_set(id, edit_val); }
     return;
   }
   if (pk.focus >= FOCUS_G1 && pk.focus <= FOCUS_G3) leave_gauge(pk.focus - 1);
@@ -299,7 +347,9 @@ static void on_hold() {
 }
 
 static void focus_timeout() {
-  if (pk.focus == FOCUS_NONE || millis() - last_input < FOCUS_IDLE_MS) return;
+  if (pk.focus == FOCUS_NONE) return;
+  bool trial = editing && pk.focus <= FOCUS_G3 && g3_is_look(g3_settings_id(pk.focus, pk.set_idx));
+  if (millis() - last_input < (trial ? LOOK_IDLE_MS : FOCUS_IDLE_MS)) return;
   for (int g = 0; g < 3; g++) leave_gauge(g);
   pk.focus = FOCUS_NONE;
 }
@@ -314,11 +364,16 @@ static void print_help() {
   Con.println(F("  set <name> <value>   force a value. names:"));
   Con.println(F("                       egt boost ebp frp_act frp_cmd load pedal iat batt rpm brake_hp"));
   Con.println(F("  clear <name|all>     remove a forced value (back to sensor / CAN / sweep)"));
+  Con.println(F("  egt                  EGT amplifier: raw reading, cold junction, faults"));
+  Con.println(F("  egt ground <on|off>  accept readings with the short-to-ground fault (saved, normally off)"));
   Con.println(F("  probe                query ECM supported PIDs and print the report (truck, key ON)"));
   Con.println(F("  settings             list alarm settings (index, value, default)"));
   Con.println(F("  setting <i> <value>  change setting i (saved)"));
-  Con.println(F("  defaults             restore all settings to starting values"));
+  Con.println(F("  defaults             restore all settings to starting values (looks too)"));
+  Con.println(F("  look                 list the looks and what each gauge uses"));
+  Con.println(F("  look <1|2|3|all> <name or number>   choose a look (saved). Example: look all blackout"));
   Con.println(F("  click | hold | left | right    simulate the knob"));
+  Con.println(F("  txpower [2..20]      radio power in dBm (saved). This board is not heard at 18 and above"));
   Con.println(F("  Real MAX31855 EGT is used whenever a probe is attached, unless 'set egt' is active."));
 }
 static const char* src_name(int i) {
@@ -327,29 +382,74 @@ static const char* src_name(int i) {
   if (sweep) return "SWEEP";
   return V(i) ? "CAN" : "--";
 }
+static const char* egt_fault_text(uint8_t f) {
+  if (!f) return "none";
+  if (f & EGT_NO_CHIP) return "NO ANSWER from the MAX31855 (check its 3V3, GND, CLK, DO, CS)";
+  static char b[72]; b[0] = 0;
+  if (f & EGT_OPEN) strcat(b, "OPEN (probe not connected or broken) ");
+  if (f & EGT_SHORT_GND) strcat(b, "SHORT TO GROUND ");
+  if (f & EGT_SHORT_VCC) strcat(b, "SHORT TO VCC ");
+  return b;
+}
+static void print_egt() {
+  const EgtFrame& e = egt_raw; bool chip = !(e.fault & EGT_NO_CHIP);
+  Con.printf("EGT amplifier frame 0x%08lX\n", (unsigned long)e.raw);
+  if (chip) Con.printf("  probe, as read   %.2f C  %.1f F%s\n", e.probe_c, e.probe_c * 9.f / 5.f + 32.f, e.fault ? "   (fault active: do not trust)" : "");
+  if (chip) Con.printf("  cold junction    %.2f C  %.1f F  (the chip itself: should be near air temperature)\n", e.chip_c, e.chip_c * 9.f / 5.f + 32.f);
+  Con.printf("  fault now        %s\n", egt_fault_text(e.fault));
+  Con.printf("  since power-on   %lu reads: open %lu, short to ground %lu, short to VCC %lu, no answer %lu\n", (unsigned long)egt_frames,
+             (unsigned long)egt_n[0], (unsigned long)egt_n[1], (unsigned long)egt_n[2], (unsigned long)egt_n[3]);
+  Con.printf("  on the gauge     %s\n", ov_on[V_EGT] ? "forced value (set egt)" : probe_ok ? "yes" : "no, shows a probe fault");
+  Con.printf("  accept short-to-ground readings: %s\n", egt_accept_gnd ? "ON" : "off");
+  if (e.fault == EGT_SHORT_GND && !egt_accept_gnd)
+    Con.println(F("  A probe whose tip is welded to its steel sheath gives this fault even when it is fine. Read the README,\n  section 'EGT probe faults', before you type 'egt ground on'."));
+}
 static void print_status() {
-  Con.printf("\n%s  seq=%lu  CAN=%s  ECM PIDs=%s  rx=%lu txerr=%lu  EGT probe=%s (fault 0x%02X)\n", FW_VERSION,
+  Con.printf("\n%s  seq=%lu  CAN=%s  ECM PIDs=%s  rx=%lu txerr=%lu  EGT probe=%s (fault: %s)\n", FW_VERSION,
              (unsigned long)seq, obd_can_ok() ? "OK" : "no answer", obd_discovered() ? "read" : "not yet",
-             (unsigned long)obd_rx_frames(), (unsigned long)obd_tx_errors(), probe_ok ? "OK" : "NOT OK", tc_fault);
+             (unsigned long)obd_rx_frames(), (unsigned long)obd_tx_errors(), probe_ok ? "OK" : "NOT OK", egt_fault_text(egt_raw.fault));
   for (int i = 0; i < V_COUNT; i++)
     Con.printf("  %-8s %10.1f %-4s  peak %10.1f  [%s]\n", VNAME[i], V(i) ? val[i] : NAN, VUNIT[i], pk.peak[i], src_name(i));
-  Con.printf("  gauge2=%s  focus=%d  pages=%d/%d/%d util=%d  bright=%d%%  alarms=0x%03lX%s\n", g2_ebp ? "EXH BRAKE" : "BOOST",
+  Con.printf("  gauge2=%s  focus=%d  pages=%d/%d/%d util=%d  bright=%d%%  alarms=0x%03lX%s  radio=%.2f dBm\n", g2_ebp ? "EXH BRAKE" : "BOOST",
              pk.focus, pk.page[0], pk.page[1], pk.page[2], pk.util_page, pk.brightness, (unsigned long)pk.alarms,
-             (pk.flags & F_MUTED) ? " MUTED" : "");
+             (pk.flags & F_MUTED) ? " MUTED" : "", tx_q / 4.0f);
+}
+static const char* look_name(int l) { return l < 0 ? "MIXED" : l < LOOK_COUNT ? G3_LOOKS[l].name : "?"; }
+static void print_looks() {
+  for (int l = 0; l < LOOK_COUNT; l++) Con.printf("  %d %s%s\n", l, G3_LOOKS[l].name, G3_LOOKS[l].ready ? "" : "  (not built yet)");
+  Con.printf("  gauge 1 = %s, gauge 2 = %s, gauge 3 = %s\n", look_name(look_of(0)), look_name(look_of(1)), look_name(look_of(2)));
+}
+// number, or name with or without its space ("old iron", "oldiron", "old")
+static int look_find(const char* a, const char* b) {
+  if (a[0] >= '0' && a[0] <= '9') return atoi(a);
+  char w[24]; snprintf(w, sizeof w, "%s%s", a, b ? b : ""); size_t n = strlen(w);
+  for (int l = 0; l < LOOK_COUNT; l++) {
+    char k[24]; size_t o = 0; for (const char* p = G3_LOOKS[l].name; *p && o < sizeof k - 1; p++) if (*p != ' ') k[o++] = *p;
+    k[o] = 0; if (n && !strncasecmp(w, k, n)) return l;
+  }
+  return -1;
 }
 static void print_settings() {
   Con.println(F("  i  NAME          VALUE     DEFAULT (editable starting values, not truck specs)"));
   for (int i = 0; i < S_COUNT; i++)
-    Con.printf("  %-2d %-13s %8.1f  %8.1f %s\n", i, G3_SETTINGS[i].name, pk.set_val[i], G3_SETTINGS[i].def,
+    if (g3_is_look(i)) Con.printf("  %-2d %-8s %-4s %s\n", i, G3_SETTINGS[i].name, i == S_LOOK1 ? "EGT" : i == S_LOOK2 ? "G2" : i == S_LOOK3 ? "G3" : "", look_name((int)pk.set_val[i]));
+    else Con.printf("  %-2d %-13s %8.1f  %8.1f %s\n", i, G3_SETTINGS[i].name, pk.set_val[i], G3_SETTINGS[i].def,
                G3_SETTINGS[i].unit[0] == 0x7f ? "F" : G3_SETTINGS[i].unit);
 }
 static int vindex(const char* n) { for (int i = 0; i < V_COUNT; i++) if (!strcasecmp(n, VNAME[i])) return i; return -1; }
 
 static void handle_line(char* line) {
   char* cmd = strtok(line, " \t"); if (!cmd) return;
-  char* a1 = strtok(nullptr, " \t"); char* a2 = strtok(nullptr, " \t");
+  char* a1 = strtok(nullptr, " \t"); char* a2 = strtok(nullptr, " \t"); char* a3 = strtok(nullptr, " \t");
   if (!strcasecmp(cmd, "help") || !strcmp(cmd, "?")) print_help();
   else if (!strcasecmp(cmd, "status")) print_status();
+  else if (!strcasecmp(cmd, "egt")) {
+    if (a1 && !strcasecmp(a1, "ground") && a2 && (!strcasecmp(a2, "on") || !strcasecmp(a2, "off"))) {
+      egt_accept_gnd = !strcasecmp(a2, "on"); prefs.putBool("egtgnd", egt_accept_gnd);
+      Con.printf("accept EGT short-to-ground readings: %s (saved)\n", egt_accept_gnd ? "ON. A wire rubbed through to metal can now read LOW without a warning" : "off");
+    } else if (a1) Con.println(F("usage: egt   or   egt ground on|off"));
+    else print_egt();
+  }
   else if (!strcasecmp(cmd, "watch")) { watch = !(a1 && !strcasecmp(a1, "off")); Con.printf("watch %s\n", watch ? "on" : "off"); }
   else if (!strcasecmp(cmd, "sweep")) { sweep = !(a1 && !strcasecmp(a1, "off")); sweep_t0 = millis(); Con.printf("sweep %s\n", sweep ? "ON (30 s cycle)" : "off"); }
   else if (!strcasecmp(cmd, "set")) {
@@ -368,8 +468,26 @@ static void handle_line(char* line) {
     if (i < 0 || i >= S_COUNT || !a2) { Con.println(F("usage: setting <i> <value>")); return; }
     float v = atof(a2); const SettingDef& d = G3_SETTINGS[i];
     if (v < d.mn || v > d.mx) { Con.printf("out of range %.1f..%.1f\n", d.mn, d.mx); return; }
-    pk.set_val[i] = v; setting_save(i); Con.printf("%s = %.1f (saved)\n", d.name, v);
-  } else if (!strcasecmp(cmd, "defaults")) { for (int i = 0; i < S_COUNT; i++) { pk.set_val[i] = G3_SETTINGS[i].def; setting_save(i); } Con.println(F("settings = starting values")); }
+    if (g3_is_look(i)) {
+      if (!g3_look_ok((int)v)) { Con.println(F("that look is not ready. Type: look")); return; }
+      setting_set(i, (int)v); print_looks(); return;
+    }
+    setting_set(i, v); Con.printf("%s = %.1f (saved)\n", d.name, v);
+  } else if (!strcasecmp(cmd, "look")) {
+    if (!a1) { print_looks(); return; }
+    int g = !strcasecmp(a1, "all") ? 4 : atoi(a1), l = a2 ? look_find(a2, a3) : -1;
+    if (g < 1 || g > 4 || !a2) { Con.println(F("usage: look <1|2|3|all> <name or number>")); return; }
+    if (!g3_look_ok(l)) { Con.println(F("no such look, or it is not ready. Type: look")); return; }
+    setting_set(g == 4 ? S_LOOK_ALL : S_LOOK1 + g - 1, l); print_looks();
+  } else if (!strcasecmp(cmd, "defaults")) { editing = false; for (int i = 0; i < S_LOOK_ALL; i++) setting_set(i, G3_SETTINGS[i].def); Con.println(F("settings = starting values")); }
+  else if (!strcasecmp(cmd, "txpower")) {
+    if (a1) {
+      float d = atof(a1);
+      if (d < 2 || d > 20) { Con.println(F("usage: txpower <2..20>   (dBm. This board is not heard at 18 and above)")); return; }
+      tx_power_set((int)lroundf(d * 4)); prefs.putChar("txq", tx_q);
+    }
+    Con.printf("radio power = %.2f dBm%s\n", tx_q / 4.0f, a1 ? " (saved)" : "");
+  }
   else if (!strcasecmp(cmd, "click")) on_click();
   else if (!strcasecmp(cmd, "hold")) on_hold();
   else if (!strcasecmp(cmd, "left")) on_turn(-1);
@@ -402,6 +520,7 @@ static void send_packet() {
   if (V(V_BRAKE_HP)) f |= F_EB_BCAST;
   pk.flags = f;
   pk.edit_val = edit_val;
+  looks_sync();
   g3_seal(pk);
   esp_now_send(BCAST, (const uint8_t*)&pk, sizeof pk);
 }
@@ -414,12 +533,16 @@ void setup() {
   memset(&pk, 0, sizeof pk);
   prefs.begin("g3hub", false);
   settings_load();
-  tc.begin();
+  egt_accept_gnd = prefs.getBool("egtgnd", false);
+  pinMode(PIN_EGT_CS, OUTPUT); digitalWrite(PIN_EGT_CS, HIGH);
+  pinMode(PIN_EGT_SCK, OUTPUT); digitalWrite(PIN_EGT_SCK, LOW);
+  pinMode(PIN_EGT_SO, INPUT);
   knob_begin(PIN_ENC_A, PIN_ENC_B, PIN_ENC_SW);
 
   WiFi.mode(WIFI_STA);
   WiFi.disconnect();
   esp_wifi_set_channel(G3_WIFI_CHANNEL, WIFI_SECOND_CHAN_NONE);
+  tx_power_set(prefs.getChar("txq", HUB_TX_POWER_QDBM));      // before the first packet goes out
   if (esp_now_init() != ESP_OK) Con.println(F("ESP-NOW init FAILED"));
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BCAST, 6);
@@ -427,7 +550,8 @@ void setup() {
   esp_now_add_peer(&peer);
 
   obd_begin(PIN_CAN_TX, PIN_CAN_RX, &Con);
-  Con.printf("%s ready. MAC %s. Type 'help'.\n", FW_VERSION, WiFi.macAddress().c_str());
+  Con.printf("%s ready. MAC %s. Radio power %.2f dBm. Type 'help'.\n", FW_VERSION, WiFi.macAddress().c_str(), tx_q / 4.0f);
+  if (egt_accept_gnd) Con.println(F("NOTE: EGT short-to-ground readings are ACCEPTED (type 'egt ground off' to stop)."));
 }
 
 void loop() {
